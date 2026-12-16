@@ -315,3 +315,72 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* 滑走路ラベル */
 .rwy { font-family: var(--hand); font-weight: 700; font-size: 13px; color: #fff; background: var(--blue);
   padding: 0 6px; border-radius: 3px; border: 1.5px solid #fffaf0; box-shadow: 0 1px 3px rgba(0,0,0,.3); white-space: nowrap; }
+
+/* 場所のロゴ */
+.place-logos { margin-bottom: 6px; }
+.place-logos img { height: 34px; }
+.place-logos img[src*="chnm"] { height: 40px; }
+
+/* 航図ボタン */
+.chart-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.chart-btn { font-size: 12.5px; padding: 3px 10px; border: 1.5px solid var(--blue); color: var(--blue); background: #f2f5fb; border-radius: 4px; }
+.chart-btn:hover { background: var(--blue); color: #fff; }
+
+/* ---------- 航図モーダル ---------- */
+#chart-modal { position: fixed; inset: 0; z-index: 9999; background: rgba(30,25,15,.55); display: grid; place-items: center; padding: 2vh 2vw; }
+#chart-modal[hidden] { display: none; }
+.cm-sheet { width: min(1400px, 96vw); height: 94vh; background: #fff; display: flex; flex-direction: column; border: 2px solid #1f1f1f;
+  font-family: "Helvetica Neue", "Hiragino Sans", "Noto Sans JP", "Noto Sans SC", sans-serif; color: #1f1f1f; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+.cm-top { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #1f1f1f; background: #f4f4f0; }
+.cm-tabs { display: flex; }
+.cm-tab { border: 0; border-right: 1px solid #1f1f1f; background: transparent; padding: 9px 18px; font: 600 14px/1 inherit; font-family: inherit; }
+.cm-tab.active { background: #1b3f8f; color: #fff; }
+.cm-close { border: 0; background: transparent; font-size: 20px; padding: 6px 14px; }
+.cm-body { flex: 1; display: grid; grid-template-columns: 1fr 330px; min-height: 0; }
+.cm-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1.5px solid #1f1f1f; }
+.cm-head { display: grid; grid-template-columns: auto 1fr auto; border-bottom: 1.5px solid #1f1f1f; }
+.cm-hbox { padding: 6px 12px; font-size: 12px; line-height: 1.35; border-right: 1px solid #1f1f1f; }
+.cm-hbox:last-child { border-right: 0; text-align: right; }
+.cm-hbox b { font-size: 16px; }
+.cm-hbox span { color: #555; }
+.cm-title b { color: #1b3f8f; }
+.cm-mapwrap { position: relative; flex: 1; min-height: 240px; }
+#chart-map { position: absolute; inset: 0; }
+.cm-north { position: absolute; right: 12px; top: 10px; z-index: 2; font: 700 13px/1 sans-serif; text-align: center; background: #fff; border: 1.5px solid #1f1f1f; padding: 4px 6px; }
+.cm-profile { border-top: 1.5px solid #1f1f1f; background: #fff; }
+.prof { width: 100%; height: auto; max-height: 175px; display: block; font: 11px sans-serif; }
+.prof .grid { stroke: #ddd; } .prof .ground { stroke: #1f1f1f; stroke-width: 1.5; }
+.prof .ttl { font-weight: 700; font-size: 12px; } .prof .ax { fill: #555; } .prof .lbl { font-size: 11px; font-weight: 600; }
+.prof .mk { stroke: #1b3f8f; stroke-dasharray: 3 3; }
+.cm-side { overflow-y: auto; padding: 10px 14px; font-size: 12.5px; line-height: 1.55; }
+.cm-side h4 { margin: 10px 0 6px; font-size: 12px; letter-spacing: 1px; border-bottom: 1.5px solid #1f1f1f; padding-bottom: 2px; }
+.cm-side dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0; }
+.cm-side dt { font-weight: 700; color: #1b3f8f; white-space: nowrap; }
+.cm-side dd { margin: 0; }
+.cm-legend, .cm-src { list-style: none; padding: 0; margin: 0; }
+.cm-legend li { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.cm-legend i { display: inline-block; width: 34px; }
+.lg-vor, .lg-fix { color: #1b3f8f; font-weight: 700; }
+.cm-src li { font-size: 11px; color: #555; margin: 3px 0; padding-left: 10px; text-indent: -10px; }
+.cm-src li::before { content: "・"; }
+.cm-nfn { border-top: 2px solid #1f1f1f; background: #c2185b; color: #fff; text-align: center; font: 700 12px/1 sans-serif; padding: 6px; letter-spacing: 1px; }
+.c-rwy { font: 700 12px/1 sans-serif; background: #fff; border: 1.5px solid #1f1f1f; padding: 2px 4px; }
+.c-vor { display: flex; align-items: center; gap: 4px; }
+.c-box { font: 600 11px/1.25 sans-serif; background: #fff; border: 1.5px solid #1b3f8f; color: #1b3f8f; padding: 3px 6px; white-space: nowrap; }
+.c-box b { font-size: 13px; }
+.c-fix { display: flex; flex-direction: column; align-items: center; }
+.c-label { font: 700 12px/1.2 sans-serif; color: #1b3f8f; background: rgba(255,255,255,.9); padding: 0 4px; text-align: center; }
+.c-label small { display: block; font-weight: 400; font-size: 10px; color: #555; }
+.c-note { font: 600 11.5px/1.35 "Hiragino Sans", sans-serif; background: #fffef2; border: 1px solid #1f1f1f; padding: 2px 6px; white-space: nowrap; box-shadow: 1px 1px 0 rgba(0,0,0,.2); }
+.c-loclabel { color: #1b3f8f; border-color: #1b3f8f; }
+.c-radial { font: 700 11px/1 sans-serif; color: #1b3f8f; background: rgba(255,255,255,.85); padding: 1px 3px; white-space: nowrap; }
+@media (max-width: 860px) {
+  .cm-sheet { height: 96vh; }
+  .cm-body { grid-template-columns: 1fr; overflow-y: auto; }
+  .cm-main { border-right: 0; }
+  .cm-mapwrap { min-height: 52vh; }
+  .cm-tab { padding: 8px 10px; font-size: 12px; }
+  .cm-head { grid-template-columns: 1fr; }
+  .cm-hbox { border-right: 0; border-bottom: 1px solid #1f1f1f; }
+  .cm-hbox:last-child { text-align: left; }
+}

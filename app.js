@@ -226,6 +226,7 @@
           ${it.time ? `<div class="t">${it.time}</div>` : ""}
           <div class="body">
             ${it.lead ? `<div class="lead">${it.lead} →</div>` : ""}
+            ${it.logos ? `<div class="logos place-logos">${it.logos.map((src) => `<img src="${src}" alt="">`).join("")}</div>` : ""}
             <span class="tag">${it.tag || ""}</span>
             <div class="p">${it.place}</div>
             <div class="e">${it.en || ""}</div>
@@ -258,6 +259,7 @@
         <div class="card-head">${logos}<span class="tag">${tag}</span></div>
         <div class="legs">${leg(dep, "from")}<div class="arrow" style="--c:${c}">${mid}</div>${leg(arr, "to")}</div>
         ${it.note ? `<div class="memo">${it.note}</div>` : ""}
+        ${it.charts && window.openChart ? `<div class="chart-btns">${it.charts.map(([id, label]) => `<button class="chart-btn" data-chart="${id}">📐 ${label}</button>`).join("")}</div>` : ""}
         ${info}
       </div>`;
   }
@@ -288,7 +290,11 @@
     drawDay(items);
     journal.querySelectorAll(".item").forEach((li) => {
       const k = +li.dataset.k;
-      li.addEventListener("click", () => focusSeg(k));
+      li.addEventListener("click", (e) => {
+        const cb = e.target.closest(".chart-btn");
+        if (cb) { window.openChart(cb.dataset.chart); return; }
+        focusSeg(k);
+      });
       li.addEventListener("mouseenter", () => hl(k, true));
       li.addEventListener("mouseleave", () => hl(k, false));
     });

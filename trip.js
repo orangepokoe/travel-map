@@ -60,6 +60,7 @@ window.TRIP = {
           no: "CA162",
           airline: "中国国際航空",
           logos: ["assets/logos/air-china.svg"],
+          charts: [["KIX-06L", "出発図 KIX 06L"], ["PEK-01", "進入図 PEK 01・復行"]],
           color: "#3f5f8a",
           dep: { time: "09:00", place: "関西国際空港 T1", code: "KIX", en: "Kansai Intl.", ll: [34.4347, 135.2440], tz: 9,
                  rwy: { name: "RWY 06L", ll: [34.4285, 135.2062] } },
@@ -164,6 +165,7 @@ window.TRIP = {
           tag: "見学",
           place: "中国国家博物館",
           en: "National Museum of China",
+          logos: ["assets/logos/chnm-gold.png"],
           note: "事前予約・パスポートが必要（最新情報を要確認）",
           ll: [39.9040, 116.3998],
           color: "#b5832a"
@@ -183,6 +185,7 @@ window.TRIP = {
           tag: "見学",
           place: "天安門広場",
           en: "Tiananmen Square",
+          logos: ["assets/logos/tiananmen.svg"],
           ll: [39.9027, 116.3914],
           color: "#c0463a"
         },
