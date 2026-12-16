@@ -12,6 +12,8 @@
 | 中文字体 | [霞鹜文楷 LXGW WenKai](https://github.com/lxgw/LxgwWenKai)（jsDelivr） | 不用 |
 | 英文手写字体 | Caveat（Fontsource / jsDelivr） | 不用 |
 | 图标 | [Tabler Icons](https://tabler.io/icons)（MIT，已下载到 `assets/icons/`） | 不用 |
+| 公司 / 线路 logo | Wikimedia Commons / Wikipedia（已下载到 `assets/logos/`；商标归各公司所有，仅个人使用） | 不用 |
+| 航班实际航迹 | [FlightAware](https://flightaware.com) 的 ADS-B 历史记录（手动查询后写进 `trip.js`） | 不用 |
 
 ## 加行程
 

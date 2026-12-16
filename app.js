@@ -133,6 +133,9 @@
     paint: { "line-color": ["get", "color"], "line-width": W(3.5), "line-dasharray": [0.2, 1.8] } });
   map.addLayer({ id: "flight", type: "line", source: "route", filter: ["==", ["get", "kind"], "flight"],
     paint: { "line-color": ["get", "color"], "line-width": W(3), "line-dasharray": [3, 3] } });
+  map.addLayer({ id: "track", type: "line", source: "route", filter: ["==", ["get", "kind"], "track"],
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: { "line-color": ["get", "color"], "line-width": W(3), "line-opacity": .9 } });
   map.addLayer({ id: "link", type: "line", source: "route", filter: ["==", ["get", "kind"], "link"],
     layout: { "line-cap": "round" },
     paint: { "line-color": "#5a4a38", "line-opacity": .8, "line-width": W(2.5), "line-dasharray": [0.1, 2.6] } });
@@ -243,11 +246,19 @@
         <div class="p">${p.place}</div>
         <div class="e">${p.en || ""}</div>
       </div>`;
+    const logos = it.logos ? `<div class="logos">${it.logos.map((src) => `<img src="${src}" alt="">`).join("")}</div>` : "";
+    const info = it.info ? `
+        <details class="info" onclick="event.stopPropagation()">
+          <summary>フライト詳細（航路・滑走路・進入）</summary>
+          <dl>${it.info.rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+          <p class="src">${it.info.source}</p>
+        </details>` : "";
     return `${ico(c)}
       <div class="card" style="--c:${c}">
-        <span class="tag">${tag}</span>
+        <div class="card-head">${logos}<span class="tag">${tag}</span></div>
         <div class="legs">${leg(dep, "from")}<div class="arrow" style="--c:${c}">${mid}</div>${leg(arr, "to")}</div>
         ${it.note ? `<div class="memo">${it.note}</div>` : ""}
+        ${info}
       </div>`;
   }
 
@@ -331,10 +342,25 @@
           addPin(it.dep, it.color, "car", true);
         }
       } else if (it.type === "flight") {
-        const a = arc(it.dep.ll, it.arr.ll);
-        addLine(seg, "flight", a.pts, it.color);
-        seg.lls.push(...a.pts);
-        addMarker(a.mid, `<div class="plane-mk" style="transform:rotate(${a.angle}deg)"></div>`);
+        if (it.track) {
+          // 実際の航跡。受信なしの区間は破線でつなぐ
+          it.track.forEach((part, i) => {
+            addLine(seg, "track", part, it.color);
+            seg.lls.push(...part);
+            const next = it.track[i + 1];
+            if (next) addLine(seg, "flight", [part[part.length - 1], next[0]], it.color);
+          });
+          const main = it.track.reduce((a, b) => (a.length >= b.length ? a : b));
+          const m = Math.floor(main.length / 2);
+          const p0 = merc(main[m - 1]), p1 = merc(main[m + 1]);
+          addMarker(main[m], `<div class="plane-mk" style="transform:rotate(${Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) * 180 / Math.PI}deg)"></div>`);
+          [it.dep.rwy, it.arr.rwy].filter(Boolean).forEach((r) => addMarker(r.ll, `<div class="rwy">${r.name}</div>`));
+        } else {
+          const a = arc(it.dep.ll, it.arr.ll);
+          addLine(seg, "flight", a.pts, it.color);
+          seg.lls.push(...a.pts);
+          addMarker(a.mid, `<div class="plane-mk" style="transform:rotate(${a.angle}deg)"></div>`);
+        }
         addPin(it.dep, it.color, "plane-departure", false, `${it.dep.code} ${it.dep.place}`);
         addPin(it.arr, it.color, "plane-arrival", false, `${it.arr.code} ${it.arr.place}`);
       } else if (PLACE.includes(it.type)) {

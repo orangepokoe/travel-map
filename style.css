@@ -292,3 +292,26 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .item.walk .note b { font-family: var(--hand); font-size: 18px; color: var(--ink); }
 .item.walk .note small { color: var(--ink-soft); }
 .item.walk:hover .note, .item.walk.active .note { color: var(--ink); background: rgba(227,176,75,.18); border-radius: 4px; }
+
+/* ロゴ */
+.card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.card-head .tag { margin-bottom: 0; }
+.logos { display: flex; align-items: center; gap: 6px; }
+.logos img { height: 22px; width: auto; display: block; }
+.logos img[src*="air-china"] { height: 30px; }
+.logos img[src*="nankai"] { height: 18px; }
+
+/* フライト詳細 */
+.info { margin-top: 8px; border-top: 1.5px dashed var(--line); padding-top: 6px; }
+.info summary { cursor: pointer; font-size: 13px; color: var(--blue); list-style: none; }
+.info summary::before { content: "▸ "; }
+.info[open] summary::before { content: "▾ "; }
+.info dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 8px 0 4px; font-size: 12.5px; line-height: 1.55; }
+.info dt { color: var(--ink-soft); white-space: nowrap; }
+.info dd { margin: 0; }
+.info dd b { font-family: var(--hand); font-size: 16px; color: var(--blue); }
+.info .src { font-size: 11px; color: var(--ink-soft); margin: 4px 0 0; }
+
+/* 滑走路ラベル */
+.rwy { font-family: var(--hand); font-weight: 700; font-size: 13px; color: #fff; background: var(--blue);
+  padding: 0 6px; border-radius: 3px; border: 1.5px solid #fffaf0; box-shadow: 0 1px 3px rgba(0,0,0,.3); white-space: nowrap; }
