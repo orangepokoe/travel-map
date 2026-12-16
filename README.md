@@ -17,7 +17,8 @@
 
 只改 `trip.js`。每一天是 `days` 里的一项，每一段是 `items` 里的一项：
 
-- `train` / `walk`：`line` 线路名、`color` 颜色、`dep` / `arr` 出发和到达、`path` 地图上经过的点
+- `train` / `metro` / `car` / `walk`：`line` 线路名、`color` 颜色、`dep` / `arr` 出发和到达、`path` 地图上经过的点
+  - `route`：引用 `routes.js` 里预先算好的道路 / 步行路线（OpenStreetMap + OSRM），`est` 目安分钟，`suggest: true` 标成「提案ルート」
 - `flight`：`no` 航班号、`airline` 航空公司、`dep` / `arr` 里加 `code` 机场代码
 - `transfer`：换乘提示
 - `stay` / `spot` / `food`：住宿 / 景点 / 吃饭，写 `time`、`place`、`ll`，可选 `tag`、`lead`、`note`

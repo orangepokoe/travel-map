@@ -4,6 +4,8 @@
   const ICON = (n) => `url(assets/icons/${n}.svg)`;
   const TYPE = {
     train:    { icon: "train" },
+    metro:    { icon: "train" },
+    car:      { icon: "car" },
     flight:   { icon: "plane-departure" },
     transfer: { icon: "transfer" },
     walk:     { icon: "walk" },
@@ -29,6 +31,11 @@
   };
   const startPt = (it) => (it.dep ? it.dep : PLACE.includes(it.type) ? it : null);
   const endPt = (it) => (it.arr ? it.arr : PLACE.includes(it.type) ? it : null);
+  // routes.js の実ルートを各区間に反映
+  T.days.forEach((d) => d.items.forEach((it) => {
+    const r = it.route && window.ROUTES && window.ROUTES[it.route];
+    if (r) { it.path = r.path; it.est = it.est ?? r.min; it.km = it.km ?? r.km; }
+  }));
   const xy = (ll) => [ll[1], ll[0]]; // データは [lat, lng]、MapLibre は [lng, lat]
 
   // Web メルカトル（0〜1 の正規化座標、y は下向き）
@@ -115,9 +122,15 @@
   map.addLayer({ id: "rail", type: "line", source: "route", filter: ["==", ["get", "kind"], "rail"],
     layout: { "line-cap": "round", "line-join": "round" },
     paint: { "line-color": ["get", "color"], "line-width": W(5) } });
+  map.addLayer({ id: "car-casing", type: "line", source: "route", filter: ["==", ["get", "kind"], "car"],
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: { "line-color": "#fffaf0", "line-width": W(7), "line-opacity": .85 } });
+  map.addLayer({ id: "car", type: "line", source: "route", filter: ["==", ["get", "kind"], "car"],
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: { "line-color": ["get", "color"], "line-width": W(4) } });
   map.addLayer({ id: "walk", type: "line", source: "route", filter: ["==", ["get", "kind"], "walk"],
-    layout: { "line-cap": "round" },
-    paint: { "line-color": ["get", "color"], "line-width": W(4), "line-dasharray": [0.5, 2] } });
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: { "line-color": ["get", "color"], "line-width": W(3.5), "line-dasharray": [0.2, 1.8] } });
   map.addLayer({ id: "flight", type: "line", source: "route", filter: ["==", ["get", "kind"], "flight"],
     paint: { "line-color": ["get", "color"], "line-width": W(3), "line-dasharray": [3, 3] } });
   map.addLayer({ id: "link", type: "line", source: "route", filter: ["==", ["get", "kind"], "link"],
@@ -164,7 +177,7 @@
 
   /* ---------- タブ + 手帳 ---------- */
   const tabs = $("#tabs"), journal = $("#journal");
-  let segs = [], dayBounds = null;
+  let segs = [], dayBounds = null, areas = [];
 
   T.days.forEach((d, i) => {
     const dt = pDate(d.date);
@@ -199,11 +212,15 @@
     if (it.type === "transfer" || it.type === "gap") {
       return `${ico(it.type === "gap" ? "var(--blue)" : "var(--mustard)")}<span class="note">${it.text}</span>`;
     }
+    if (it.type === "walk") {
+      const info = [it.est ? `約${it.est}分` : "", it.km ? `${it.km}km` : ""].filter(Boolean).join("・");
+      return `${ico("#7a6c58")}<span class="note">${it.dep.time ? `<b>${it.dep.time}</b> ` : ""}徒歩${info ? ` ${info}` : ""}　${it.dep.place} → ${it.arr.place}${it.arr.time ? ` <b>${it.arr.time}</b>` : ""}${it.note ? `<br><small>${it.note}</small>` : ""}</span>`;
+    }
 
     if (PLACE.includes(it.type)) {
       return `${ico(c)}
         <div class="card place" style="--c:${c}">
-          <div class="t">${it.time || "--:--"}</div>
+          ${it.time ? `<div class="t">${it.time}</div>` : ""}
           <div class="body">
             ${it.lead ? `<div class="lead">${it.lead} →</div>` : ""}
             <span class="tag">${it.tag || ""}</span>
@@ -215,9 +232,10 @@
     }
 
     const dep = it.dep || {}, arr = it.arr || {};
-    let mid = dep.time && arr.time ? fmtDur(utc(arr.time, arr.tz) - utc(dep.time, dep.tz)) : "";
+    let mid = dep.time && arr.time ? fmtDur(utc(arr.time, arr.tz) - utc(dep.time, dep.tz)) : it.est ? `約${it.est}分` : "";
+    if (it.type === "car" && it.km) mid = [mid, `${it.km}km`].filter(Boolean).join(" · ");
     if (it.type === "flight") mid = [mid, km(dep.ll, arr.ll).toLocaleString() + " km"].filter(Boolean).join(" · ");
-    const tag = it.type === "flight" ? `${it.no} · ${it.airline}` : it.line;
+    const tag = (it.type === "flight" ? `${it.no} · ${it.airline}` : it.line) + (it.suggest ? "（提案ルート）" : "");
     const leg = (p, cls) => `
       <div class="leg ${cls}">
         <div class="t ${p.time ? "" : "empty"}">${p.time || "--:--"}</div>
@@ -233,7 +251,9 @@
       </div>`;
   }
 
+  let curDay = 0;
   function showDay(i) {
+    curDay = i;
     const d = T.days[i];
     const dt = pDate(d.date);
     [...tabs.children].forEach((t, k) => t.classList.toggle("active", k === i));
@@ -250,7 +270,7 @@
           ${d.stamp ? `<div class="stamp"><span>${d.stamp.top}</span><i>${d.stamp.mid}</i><span>${d.stamp.bottom}</span></div>` : ""}
         </div>
         <ol class="timeline">
-          ${items.map((it, k) => `<li class="item ${["transfer", "gap"].includes(it.type) ? "mini " + it.type : ""}" data-k="${k}">${cardHTML(it)}</li>`).join("")}
+          ${items.map((it, k) => `<li class="item ${["transfer", "gap", "walk"].includes(it.type) ? "mini " + it.type : ""}" data-k="${k}">${cardHTML(it)}</li>`).join("")}
         </ol>
       </article>`;
 
@@ -295,17 +315,21 @@
 
       // 場所どうしは点線でつなぐ（順路のイメージ、実際の経路ではない）
       const st = startPt(it);
-      if (st && prevEnd && !it.dep) {
+      if (st && prevEnd && !it.dep && prevEnd.ll.join() !== st.ll.join()) {
         addLine(seg, "link", [prevEnd.ll, st.ll]);
         seg.lls.push(prevEnd.ll, st.ll);
       }
 
-      if (it.type === "train" || it.type === "walk") {
+      if (["train", "metro", "car", "walk"].includes(it.type)) {
         const pts = it.path || [it.dep.ll, it.arr.ll];
-        addLine(seg, it.type === "walk" ? "walk" : "rail", pts, it.color);
+        addLine(seg, it.type === "walk" ? "walk" : it.type === "car" ? "car" : "rail", pts, it.color);
         seg.lls.push(...pts);
-        addPin(it.dep, it.color, "train", true);
-        addPin(it.arr, it.color, "train", true);
+        if (it.type === "train" || it.type === "metro") {
+          addPin(it.dep, it.color, "train", true, `${it.dep.place}駅`);
+          addPin(it.arr, it.color, "train", true, `${it.arr.place}駅`);
+        } else if (it.type === "car") {
+          addPin(it.dep, it.color, "car", true);
+        }
       } else if (it.type === "flight") {
         const a = arc(it.dep.ll, it.arr.ll);
         addLine(seg, "flight", a.pts, it.color);
@@ -326,9 +350,37 @@
       if (en) prevEnd = en;
     });
 
+    // 航空便の前後でエリアを分ける（例：大阪 / 北京）
+    areas = [];
+    let cur = [];
+    items.forEach((it, k) => {
+      if (it.type === "flight") { if (cur.length) areas.push(cur); cur = []; return; }
+      cur.push(...segs[k].lls);
+    });
+    if (cur.length) areas.push(cur);
+    renderAreaChips();
+
     map.getSource("route").setData({ type: "FeatureCollection", features });
     dayBounds = all.length ? boundsOf(all) : null;
     fitAll();
+  }
+
+  function renderAreaChips() {
+    const box = $("#area-chips");
+    box.innerHTML = "";
+    if (areas.length < 2) return;
+    const d = T.days[curDay];
+    const names = (d.areas || d.title.split("→").map((x) => x.trim()));
+    areas.forEach((lls, i) => {
+      const b = document.createElement("button");
+      b.className = "chip";
+      b.textContent = names[i] || `エリア${i + 1}`;
+      b.onclick = () => {
+        journal.querySelectorAll(".item").forEach((x) => x.classList.remove("active"));
+        map.fitBounds(boundsOf(lls), { padding: pad(), maxZoom: 15, duration: 600 });
+      };
+      box.appendChild(b);
+    });
   }
 
   const pad = () => (window.matchMedia("(max-width: 860px)").matches ? 40 : 70);

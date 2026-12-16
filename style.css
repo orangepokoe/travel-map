@@ -285,3 +285,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .legs .arrow { grid-row: 2; grid-column: 1 / -1; }
   .legs .leg.to { grid-row: 1; grid-column: 2; }
 }
+
+/* 徒歩（コンパクト表示） */
+.item.walk { cursor: pointer; }
+.item.walk .note { font-size: 13px; line-height: 1.5; border-bottom: 0; }
+.item.walk .note b { font-family: var(--hand); font-size: 18px; color: var(--ink); }
+.item.walk .note small { color: var(--ink-soft); }
+.item.walk:hover .note, .item.walk.active .note { color: var(--ink); background: rgba(227,176,75,.18); border-radius: 4px; }
