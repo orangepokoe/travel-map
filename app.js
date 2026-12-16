@@ -344,6 +344,12 @@
         const cb = e.target.closest(".chart-btn");
         if (cb) { window.openChart(cb.dataset.chart); return; }
         focusSeg(k);
+        // 手機：押したカードが上の地図に隠れていたら、地図のすぐ下まで少しだけ動かす
+        if (window.matchMedia("(max-width: 860px)").matches) {
+          const mapBottom = document.querySelector(".page-right").getBoundingClientRect().bottom;
+          const top = li.getBoundingClientRect().top;
+          if (top < mapBottom + 8) window.scrollBy({ top: top - mapBottom - 8, behavior: "smooth" });
+        }
       });
       li.addEventListener("mouseenter", () => hl(k, true));
       li.addEventListener("mouseleave", () => hl(k, false));
@@ -478,7 +484,6 @@
     const b = boundsOf(sg.lls);
     if (sg.lls.length === 1) map.flyTo({ center: xy(sg.lls[0]), zoom: 15, duration: 600 });
     else map.fitBounds(b, { padding: pad(), maxZoom: 15.5, duration: 600 });
-    if (window.matchMedia("(max-width: 860px)").matches) window.scrollTo({ top: 0, behavior: "smooth" });
   }
   function hl(k, on) {
     const sg = segs[k];
