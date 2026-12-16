@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   const T = window.TRIP;
   const $ = (s) => document.querySelector(s);
   const ICON = (n) => `url(assets/icons/${n}.svg)`;
@@ -29,6 +29,11 @@
   };
   const startPt = (it) => (it.dep ? it.dep : PLACE.includes(it.type) ? it : null);
   const endPt = (it) => (it.arr ? it.arr : PLACE.includes(it.type) ? it : null);
+  const xy = (ll) => [ll[1], ll[0]]; // データは [lat, lng]、MapLibre は [lng, lat]
+
+  // Web メルカトル（0〜1 の正規化座標、y は下向き）
+  const merc = ([lat, lng]) => [(lng + 180) / 360, (1 - Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / Math.PI) / 2];
+  const unmerc = ([x, y]) => [Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180 / Math.PI, x * 360 - 180];
 
   /* ---------- 表紙 ---------- */
   document.title = `${T.title} · ${T.start.slice(0, 4)}`;
@@ -40,84 +45,126 @@
   const left = Math.round((s - today) / 864e5);
   $("#countdown").textContent = left > 0 ? `あと ${left} 日` : left === 0 ? "今日出発！" : "旅の途中 ✿";
 
+  /* ---------- 地図スタイル：水彩 + 日本語の地名 ---------- */
+  const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
+  const style = {
+    version: 8,
+    glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+    sources: {
+      // Stamen Watercolor（スミソニアン Cooper Hewitt のミラー、登録不要）
+      // WebGL は CORS が必要なので、画像プロキシ wsrv.nl（無料・登録不要）経由で読み込む
+      watercolor: {
+        type: "raster",
+        tiles: ["https://wsrv.nl/?url=watercolormaps.collection.cooperhewitt.org/tile/watercolor/{z}/{x}/{y}.jpg&maxage=1y"],
+        tileSize: 256,
+        maxzoom: 16,
+        attribution: '&copy; <a href="https://stamen.com" target="_blank">Stamen</a> (CC BY 3.0) / <a href="https://watercolormaps.collection.cooperhewitt.org/" target="_blank">Cooper Hewitt</a> · ' + OSM
+      }
+    },
+    layers: [
+      { id: "paper", type: "background", paint: { "background-color": "#f3ecdc" } },
+      { id: "watercolor", type: "raster", source: "watercolor", paint: { "raster-saturation": -0.08, "raster-fade-duration": 150 } }
+    ]
+  };
+  const LABEL_IDS = [];
+  try {
+    // 地名ラベル（OpenFreeMap、登録不要）
+    const lib = await (await fetch("https://tiles.openfreemap.org/styles/liberty")).json();
+    const KEEP = /^(label_|water_name|waterway_line_label|highway-name-(major|minor)|poi_transit|airport)/;
+    style.sprite = lib.sprite;
+    style.glyphs = lib.glyphs;
+    style.sources.openmaptiles = {
+      ...lib.sources.openmaptiles,
+      attribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> · <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a>'
+    };
+    lib.layers.filter((l) => l.type === "symbol" && KEEP.test(l.id)).forEach((l) => {
+      l.layout = { ...l.layout, "text-field": ["coalesce", ["get", "name:ja"], ["get", "name:zh"], ["get", "name"]] };
+      l.paint = { ...l.paint, "text-color": "#3b3226", "text-halo-color": "rgba(255,250,238,.92)", "text-halo-width": 1.6 };
+      style.layers.push(l);
+      LABEL_IDS.push(l.id);
+    });
+  } catch (e) { /* ラベルなしでも地図は表示する */ }
+
   /* ---------- 地図 ---------- */
-  const map = L.map("map", {
-    zoomControl: true,
-    zoomSnap: 0.25,
-    zoomDelta: 0.5,
-    wheelPxPerZoomLevel: 40,   // 既定 60：小さいほどホイールで速くズーム
-    wheelDebounceTime: 10,     // 既定 40：ホイールへの反応を速く
-    zoomAnimationThreshold: 8,
-    maxZoom: 18
-  }).setView([37, 128], 5);
-  map.attributionControl.setPrefix(false);
-
-  // 水彩：Stamen Watercolor（スミソニアン Cooper Hewitt のミラー、登録不要）
-  L.tileLayer("https://watercolormaps.collection.cooperhewitt.org/tile/watercolor/{z}/{x}/{y}.jpg", {
-    maxNativeZoom: 16,
+  const map = new maplibregl.Map({
+    container: "map",
+    style,
+    center: [128, 37],
+    zoom: 4,
     maxZoom: 18,
-    className: "watercolor-tiles",
-    attribution: '&copy; <a href="https://stamen.com">Stamen</a> (CC BY 3.0) / <a href="https://watercolormaps.collection.cooperhewitt.org/">Cooper Hewitt</a> · &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>'
-  }).addTo(map);
+    dragRotate: false,
+    pitchWithRotate: false,
+    attributionControl: { compact: true }
+  });
+  map.touchZoomRotate.disableRotation();
+  map.keyboard.disableRotation();
+  // ズームを速く（既定: ホイール 1/450、トラックパッド 1/100）
+  map.scrollZoom.setWheelZoomRate(1 / 120);
+  map.scrollZoom.setZoomRate(1 / 40);
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
+  new ResizeObserver(() => map.resize()).observe($("#map")); // レイアウト確定後のサイズに合わせる
 
-  // 地名ラベルだけを重ねる（OpenFreeMap、登録不要）。日本語名を優先
-  let labelLayer = null;
-  map.createPane("labels");
-  map.getPane("labels").style.zIndex = 350;      // 水彩(200) の上、ルート(400) の下
-  map.getPane("labels").style.pointerEvents = "none";
-  const KEEP = /^(label_|water_name|waterway_line_label|highway-name-(major|minor)|poi_transit|airport)/;
-  fetch("https://tiles.openfreemap.org/styles/liberty")
-    .then((r) => r.json())
-    .then((style) => {
-      style.layers = style.layers.filter((l) => l.type === "symbol" && KEEP.test(l.id)).map((l) => {
-        l.layout = { ...l.layout, "text-field": ["coalesce", ["get", "name:ja"], ["get", "name:zh"], ["get", "name"]] };
-        l.paint = { ...l.paint, "text-color": "#3b3226", "text-halo-color": "rgba(255,250,238,.92)", "text-halo-width": 1.6 };
-        return l;
-      });
-      labelLayer = L.maplibreGL({
-        style,
-        pane: "labels",
-        interactive: false,
-        attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> · <a href="https://www.openmaptiles.org/">OpenMapTiles</a>'
-      }).addTo(map);
-    })
-    .catch(() => {});
+  await new Promise((r) => (map.loaded() ? r() : map.once("load", r)));
+
+  // ルート用のソースとレイヤー
+  map.addSource("route", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+  const W = (base) => ["case", ["boolean", ["feature-state", "hl"], false], base + 3, base];
+  map.addLayer({ id: "rail-casing", type: "line", source: "route", filter: ["==", ["get", "kind"], "rail"],
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: { "line-color": "#fffaf0", "line-width": W(9), "line-opacity": .9 } });
+  map.addLayer({ id: "rail", type: "line", source: "route", filter: ["==", ["get", "kind"], "rail"],
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: { "line-color": ["get", "color"], "line-width": W(5) } });
+  map.addLayer({ id: "walk", type: "line", source: "route", filter: ["==", ["get", "kind"], "walk"],
+    layout: { "line-cap": "round" },
+    paint: { "line-color": ["get", "color"], "line-width": W(4), "line-dasharray": [0.5, 2] } });
+  map.addLayer({ id: "flight", type: "line", source: "route", filter: ["==", ["get", "kind"], "flight"],
+    paint: { "line-color": ["get", "color"], "line-width": W(3), "line-dasharray": [3, 3] } });
+  map.addLayer({ id: "link", type: "line", source: "route", filter: ["==", ["get", "kind"], "link"],
+    layout: { "line-cap": "round" },
+    paint: { "line-color": "#5a4a38", "line-opacity": .8, "line-width": W(2.5), "line-dasharray": [0.1, 2.6] } });
+  // 地名はルートの上に重ねる
+  LABEL_IDS.forEach((id) => map.moveLayer(id));
 
   $("#btn-labels").onclick = (e) => {
-    if (!labelLayer) return;
-    const on = map.hasLayer(labelLayer);
-    on ? map.removeLayer(labelLayer) : labelLayer.addTo(map);
-    e.currentTarget.classList.toggle("active", !on);
+    const on = e.currentTarget.classList.toggle("active");
+    LABEL_IDS.forEach((id) => map.setLayoutProperty(id, "visibility", on ? "visible" : "none"));
   };
-
-  const pinIcon = (color, icon, small) => L.divIcon({
-    className: "",
-    html: `<div class="pin${small ? " small" : ""}" style="--c:${color};--icon:${ICON(icon)}"></div>`,
-    iconSize: small ? [22, 22] : [40, 40],
-    iconAnchor: small ? [11, 11] : [20, 20]
-  });
 
   // 航路の弧（メルカトル上の二次ベジェ曲線）
   function arc(a, b, bend = 0.18, n = 64) {
-    const P = (ll) => L.CRS.EPSG3857.project(L.latLng(ll));
-    const U = (p) => L.CRS.EPSG3857.unproject(p);
-    const p0 = P(a), p2 = P(b);
-    const mx = (p0.x + p2.x) / 2, my = (p0.y + p2.y) / 2;
-    const dx = p2.x - p0.x, dy = p2.y - p0.y;
-    const p1 = L.point(mx - dy * bend, my + dx * bend);
+    const p0 = merc(a), p2 = merc(b);
+    const dx = p2[0] - p0[0], dy = p2[1] - p0[1];
+    const p1 = [(p0[0] + p2[0]) / 2 + dy * bend, (p0[1] + p2[1]) / 2 - dx * bend];
     const pts = [];
     for (let i = 0; i <= n; i++) {
       const t = i / n, u = 1 - t;
-      pts.push(U(L.point(u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x, u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y)));
+      pts.push(unmerc([u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]]));
     }
-    const q0 = L.CRS.EPSG3857.latLngToPoint(L.latLng(a), 0), q2 = L.CRS.EPSG3857.latLngToPoint(L.latLng(b), 0);
-    const angle = Math.atan2(q2.y - q0.y, q2.x - q0.x) * 180 / Math.PI;
-    return { pts, mid: pts[n / 2], angle };
+    return { pts, mid: pts[n / 2], angle: Math.atan2(dy, dx) * 180 / Math.PI };
   }
+
+  /* ---------- マーカー ---------- */
+  let markers = [];
+  const tip = new maplibregl.Popup({ className: "lbl", closeButton: false, closeOnClick: false, offset: 20 });
+  function addMarker(ll, html, label, onTop) {
+    const el = document.createElement("div");
+    el.innerHTML = html;
+    const m = new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat(xy(ll)).addTo(map);
+    if (onTop) el.style.zIndex = 2;
+    if (label) {
+      const show = () => tip.setLngLat(xy(ll)).setHTML(label).addTo(map);
+      el.addEventListener("mouseenter", show);
+      el.addEventListener("mouseleave", () => tip.remove());
+      el.addEventListener("click", show);
+    }
+    markers.push(m);
+  }
+  const pinHTML = (color, icon, small) => `<div class="pin${small ? " small" : ""}" style="--c:${color};--icon:${ICON(icon)}"></div>`;
 
   /* ---------- タブ + 手帳 ---------- */
   const tabs = $("#tabs"), journal = $("#journal");
-  let dayGroup = null, segs = [];
+  let segs = [], dayBounds = null;
 
   T.days.forEach((d, i) => {
     const dt = pDate(d.date);
@@ -217,82 +264,90 @@
     $("#map-caption").textContent = `D${i + 1} · ${d.title}`;
   }
 
+  const boundsOf = (lls) => lls.reduce((b, ll) => b.extend(xy(ll)), new maplibregl.LngLatBounds(xy(lls[0]), xy(lls[0])));
+
   function drawDay(items) {
-    if (dayGroup) map.removeLayer(dayGroup);
-    dayGroup = L.featureGroup().addTo(map);
+    markers.forEach((m) => m.remove());
+    markers = [];
+    tip.remove();
     segs = [];
+    const features = [];
     const placed = new Set();
+    const all = [];
+    let fid = 0;
+    const addLine = (seg, kind, coords, color) => {
+      const id = ++fid;
+      features.push({ type: "Feature", id, properties: { kind, color }, geometry: { type: "LineString", coordinates: coords.map(xy) } });
+      seg.ids.push(id);
+      all.push(...coords);
+    };
     const addPin = (p, color, icon, small, label) => {
       const key = p.ll.join(",");
+      all.push(p.ll);
       if (placed.has(key)) return;
       placed.add(key);
-      L.marker(p.ll, { icon: pinIcon(color, icon, small), zIndexOffset: small ? 0 : 500 })
-        .bindTooltip(`${p.time ? `<b>${p.time}</b>` : ""}${label || p.place}`, { className: "lbl", direction: "top", offset: [0, -16] })
-        .addTo(dayGroup);
+      addMarker(p.ll, pinHTML(color, icon, small), `${p.time ? `<b>${p.time}</b>` : ""}${label || p.place}`, !small);
     };
 
     let prevEnd = null;
     items.forEach((it, k) => {
-      const seg = { k, layers: [], bounds: null };
+      const seg = { ids: [], lls: [] };
 
       // 場所どうしは点線でつなぐ（順路のイメージ、実際の経路ではない）
       const st = startPt(it);
       if (st && prevEnd && !it.dep) {
-        const link = L.polyline([prevEnd.ll, st.ll], { color: "#5a4a38", weight: 2.5, opacity: .75, dashArray: "2 7", lineCap: "round" }).addTo(dayGroup);
-        seg.layers.push(link);
-        seg.link = L.latLngBounds([prevEnd.ll, st.ll]);
+        addLine(seg, "link", [prevEnd.ll, st.ll]);
+        seg.lls.push(prevEnd.ll, st.ll);
       }
 
       if (it.type === "train" || it.type === "walk") {
         const pts = it.path || [it.dep.ll, it.arr.ll];
-        L.polyline(pts, { color: "#fffaf0", weight: 9, opacity: .9 }).addTo(dayGroup);
-        const line = L.polyline(pts, { color: it.color, weight: 5, opacity: .95, dashArray: it.type === "walk" ? "2 8" : null }).addTo(dayGroup);
-        seg.layers.push(line); seg.bounds = line.getBounds();
+        addLine(seg, it.type === "walk" ? "walk" : "rail", pts, it.color);
+        seg.lls.push(...pts);
         addPin(it.dep, it.color, "train", true);
         addPin(it.arr, it.color, "train", true);
       } else if (it.type === "flight") {
         const a = arc(it.dep.ll, it.arr.ll);
-        const line = L.polyline(a.pts, { color: it.color, weight: 3, opacity: .9, dashArray: "8 8" }).addTo(dayGroup);
-        L.marker(a.mid, {
-          interactive: false,
-          icon: L.divIcon({ className: "", html: `<div class="plane-mk" style="transform:rotate(${a.angle}deg)"></div>`, iconSize: [30, 30], iconAnchor: [15, 15] })
-        }).addTo(dayGroup);
-        seg.layers.push(line); seg.bounds = line.getBounds();
+        addLine(seg, "flight", a.pts, it.color);
+        seg.lls.push(...a.pts);
+        addMarker(a.mid, `<div class="plane-mk" style="transform:rotate(${a.angle}deg)"></div>`);
         addPin(it.dep, it.color, "plane-departure", false, `${it.dep.code} ${it.dep.place}`);
         addPin(it.arr, it.color, "plane-arrival", false, `${it.arr.code} ${it.arr.place}`);
       } else if (PLACE.includes(it.type)) {
         addPin(it, it.color || "#3b3226", TYPE[it.type].icon, false);
-        seg.bounds = seg.link ? seg.link : L.latLngBounds([it.ll, it.ll]);
+        seg.lls.push(it.ll);
       } else if (it.ll) {
         addPin({ ll: it.ll, place: it.text }, "#e3b04b", TYPE[it.type].icon, true);
-        seg.bounds = L.latLngBounds([it.ll, it.ll]);
+        seg.lls.push(it.ll);
       }
-      seg.base = seg.layers.map((l) => l.options.weight);
       segs[k] = seg;
 
       const en = endPt(it);
       if (en) prevEnd = en;
     });
+
+    map.getSource("route").setData({ type: "FeatureCollection", features });
+    dayBounds = all.length ? boundsOf(all) : null;
     fitAll();
   }
 
-  const FLY = { duration: .55, easeLinearity: .4 };
+  const pad = () => (window.matchMedia("(max-width: 860px)").matches ? 40 : 70);
   function fitAll() {
-    if (dayGroup && dayGroup.getLayers().length) map.flyToBounds(dayGroup.getBounds(), { padding: [50, 50], ...FLY });
+    if (dayBounds) map.fitBounds(dayBounds, { padding: pad(), duration: 600 });
     journal.querySelectorAll(".item").forEach((x) => x.classList.remove("active"));
   }
   function focusSeg(k) {
     const sg = segs[k];
     journal.querySelectorAll(".item").forEach((x) => x.classList.toggle("active", +x.dataset.k === k));
-    if (!sg || !sg.bounds) return;
-    if (sg.bounds.getNorthEast().equals(sg.bounds.getSouthWest())) map.flyTo(sg.bounds.getCenter(), 16, FLY);
-    else map.flyToBounds(sg.bounds, { padding: [70, 70], maxZoom: 16, ...FLY });
+    if (!sg || !sg.lls.length) return;
+    const b = boundsOf(sg.lls);
+    if (sg.lls.length === 1) map.flyTo({ center: xy(sg.lls[0]), zoom: 15, duration: 600 });
+    else map.fitBounds(b, { padding: pad(), maxZoom: 15.5, duration: 600 });
     if (window.matchMedia("(max-width: 860px)").matches) window.scrollTo({ top: 0, behavior: "smooth" });
   }
   function hl(k, on) {
     const sg = segs[k];
-    if (!sg) return;
-    sg.layers.forEach((l, i) => { l.setStyle({ weight: on ? sg.base[i] + 3 : sg.base[i] }); if (on) l.bringToFront(); });
+    if (sg) sg.ids.forEach((id) => map.setFeatureState({ source: "route", id }, { hl: on }));
   }
 
   $("#btn-all").onclick = fitAll;

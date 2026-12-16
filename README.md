@@ -6,8 +6,8 @@
 
 | 用途 | 服务 | 要账号吗 |
 | --- | --- | --- |
-| 地图引擎 | [Leaflet](https://leafletjs.com) + [MapLibre GL](https://maplibre.org) | 不用 |
-| 水彩底图 | Stamen Watercolor（[Cooper Hewitt 镜像](https://watercolormaps.collection.cooperhewitt.org/)） | 不用 |
+| 地图引擎 | [MapLibre GL JS](https://maplibre.org)（Mapbox GL 的开源分支，GPU 渲染） | 不用 |
+| 水彩底图 | Stamen Watercolor（[Cooper Hewitt 镜像](https://watercolormaps.collection.cooperhewitt.org/)，经 [wsrv.nl](https://wsrv.nl) 代理补 CORS） | 不用 |
 | 地名标注（日语优先） | [OpenFreeMap](https://openfreemap.org)（OpenStreetMap 数据） | 不用 |
 | 中文字体 | [霞鹜文楷 LXGW WenKai](https://github.com/lxgw/LxgwWenKai)（jsDelivr） | 不用 |
 | 英文手写字体 | Caveat（Fontsource / jsDelivr） | 不用 |

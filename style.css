@@ -226,12 +226,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #btn-all, #btn-labels { border-radius: 6px; }
 .chip.active { background: var(--ink); color: #fffaf0; }
 
-/* 手帐风底图滤镜 */
-.leaflet-container { font-family: var(--cn); }
-.watercolor-tiles { filter: saturate(.9) brightness(1.03); }
-#map { background: #f3ecdc; }
-.leaflet-control-attribution { font-size: 10px; background: rgba(255,250,240,.8) !important; }
-.leaflet-bar a { background: #fffaf0; color: var(--ink); border-color: var(--line); }
+/* 地図コントロール */
+.maplibregl-map { font-family: var(--cn); }
+.maplibregl-ctrl-group { background: #fffaf0; border: 1.5px solid var(--ink); border-radius: 6px; box-shadow: 2px 2px 0 rgba(59,50,38,.2) !important; }
+.maplibregl-ctrl-group button + button { border-top: 1px solid var(--line); }
+.maplibregl-ctrl-attrib { font-size: 10px; background: rgba(255,250,240,.85) !important; }
+.maplibregl-ctrl-attrib a { color: var(--blue); }
 
 /* 地图标记 */
 .pin {
@@ -248,12 +248,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .plane-mk::before { content: ""; width: 30px; height: 30px; background: var(--blue);
   -webkit-mask: url(assets/icons/plane.svg) center/contain no-repeat; mask: url(assets/icons/plane.svg) center/contain no-repeat;
   filter: drop-shadow(0 0 2px #fff); }
-.lbl.leaflet-tooltip {
+.lbl .maplibregl-popup-content {
   background: #fffaf0; border: 1.5px solid var(--ink); border-radius: 4px; box-shadow: 2px 2px 0 rgba(59,50,38,.2);
-  font-family: var(--cn); font-size: 13px; color: var(--ink); padding: 2px 8px;
+  font-family: var(--cn); font-size: 13px; color: var(--ink); padding: 3px 9px; pointer-events: none;
 }
-.lbl.leaflet-tooltip b { font-family: var(--hand); font-size: 17px; margin-right: 4px; }
-.lbl.leaflet-tooltip::before { display: none; }
+.lbl .maplibregl-popup-content b { font-family: var(--hand); font-size: 17px; margin-right: 4px; }
+.lbl .maplibregl-popup-tip { display: none; }
+.pin { cursor: pointer; }
 
 /* ---------- 手机 ---------- */
 @media (max-width: 860px) {
@@ -272,10 +273,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .legs { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }
 .leg .p, .card.place .p { overflow-wrap: anywhere; }
 .tag { white-space: nowrap; }
-.leaflet-control-attribution { max-width: 70%; line-height: 1.3; }
 
 @media (max-width: 860px) {
-  .leaflet-control-attribution { font-size: 8px; max-width: 85%; }
   .card.place > .t { min-width: 0; font-size: 24px; }
   .leg .t { font-size: 22px; }
   .arrow::before { width: 28px; }
