@@ -3,30 +3,34 @@
   const $ = (s) => document.querySelector(s);
   const ICON = (n) => `url(assets/icons/${n}.svg)`;
   const TYPE = {
-    train:    { icon: "train",            label: "电车" },
-    flight:   { icon: "plane-departure",  label: "航班" },
-    transfer: { icon: "transfer",         label: "换乘" },
-    walk:     { icon: "walk",             label: "步行" },
-    spot:     { icon: "map-pin",          label: "景点" },
-    stay:     { icon: "luggage",          label: "住宿" },
-    gap:      { icon: "clock",            label: "空档" }
+    train:    { icon: "train" },
+    flight:   { icon: "plane-departure" },
+    transfer: { icon: "transfer" },
+    walk:     { icon: "walk" },
+    spot:     { icon: "building-monument" },
+    food:     { icon: "tools-kitchen-2" },
+    stay:     { icon: "bed" },
+    gap:      { icon: "clock" }
   };
-  const WEEK = "日一二三四五六";
+  const PLACE = ["stay", "spot", "food"];
+  const WEEK = "日月火水木金土";
 
-  /* ---------- 工具 ---------- */
+  /* ---------- ユーティリティ ---------- */
   const pDate = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
-  const mins = (t) => { if (!t) return null; const [h, m] = t.split(":").map(Number); return h * 60 + m; };
-  const utcMins = (pt) => (pt && pt.time ? mins(pt.time) - (pt.tz ?? 9) * 60 : null);
+  const mins = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+  const utc = (time, tz) => (time ? mins(time) - (tz ?? 9) * 60 : null);
   const fmtDur = (m) => { const h = Math.floor(m / 60), r = m % 60; return (h ? h + "h" : "") + (r ? String(r).padStart(h ? 2 : 1, "0") + "m" : ""); };
-  const fmtDurCN = (m) => { const h = Math.floor(m / 60), r = m % 60; return (h ? h + " 小时 " : "") + (r ? r + " 分" : ""); };
+  const fmtDurJP = (m) => { const h = Math.floor(m / 60), r = m % 60; return (h ? h + "時間" : "") + (r ? r + "分" : ""); };
   const km = (a, b) => {
     const R = 6371, rad = Math.PI / 180;
     const dLat = (b[0] - a[0]) * rad, dLng = (b[1] - a[1]) * rad;
     const x = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLng / 2) ** 2;
     return Math.round(2 * R * Math.asin(Math.sqrt(x)));
   };
+  const startPt = (it) => (it.dep ? it.dep : PLACE.includes(it.type) ? it : null);
+  const endPt = (it) => (it.arr ? it.arr : PLACE.includes(it.type) ? it : null);
 
-  /* ---------- 封面 ---------- */
+  /* ---------- 表紙 ---------- */
   document.title = `${T.title} · ${T.start.slice(0, 4)}`;
   $("#title").textContent = T.title;
   $("#subtitle").textContent = T.subtitle;
@@ -34,44 +38,57 @@
   $("#ticket-date").textContent = `${s.getFullYear()}.${s.getMonth() + 1}.${s.getDate()} (${WEEK[s.getDay()]})`;
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const left = Math.round((s - today) / 864e5);
-  $("#countdown").textContent = left > 0 ? `${left} 天` : left === 0 ? "就是今天!" : "旅途中 ✿";
+  $("#countdown").textContent = left > 0 ? `あと ${left} 日` : left === 0 ? "今日出発！" : "旅の途中 ✿";
 
-  /* ---------- 地图 ---------- */
-  const map = L.map("map", { zoomControl: true, attributionControl: true, zoomSnap: 0.25 }).setView([35, 130], 4);
-  // OpenFreeMap：免费、无需注册的 OSM 矢量地图 —— https://openfreemap.org
-  const ofmAttr = '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
-  const zhLabels = (layer) => {
-    // 地名优先显示中文
-    const gl = layer.getMaplibreMap();
-    gl.on("load", () => gl.getStyle().layers.forEach((l) => {
-      if (l.type === "symbol" && l.layout && l.layout["text-field"]) {
-        gl.setLayoutProperty(l.id, "text-field", ["coalesce", ["get", "name:zh-Hans"], ["get", "name:zh"], ["get", "name"]]);
-      }
-    }));
-    return layer;
+  /* ---------- 地図 ---------- */
+  const map = L.map("map", {
+    zoomControl: true,
+    zoomSnap: 0.25,
+    zoomDelta: 0.5,
+    wheelPxPerZoomLevel: 40,   // 既定 60：小さいほどホイールで速くズーム
+    wheelDebounceTime: 10,     // 既定 40：ホイールへの反応を速く
+    zoomAnimationThreshold: 8,
+    maxZoom: 18
+  }).setView([37, 128], 5);
+  map.attributionControl.setPrefix(false);
+
+  // 水彩：Stamen Watercolor（スミソニアン Cooper Hewitt のミラー、登録不要）
+  L.tileLayer("https://watercolormaps.collection.cooperhewitt.org/tile/watercolor/{z}/{x}/{y}.jpg", {
+    maxNativeZoom: 16,
+    maxZoom: 18,
+    className: "watercolor-tiles",
+    attribution: '&copy; <a href="https://stamen.com">Stamen</a> (CC BY 3.0) / <a href="https://watercolormaps.collection.cooperhewitt.org/">Cooper Hewitt</a> · &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>'
+  }).addTo(map);
+
+  // 地名ラベルだけを重ねる（OpenFreeMap、登録不要）。日本語名を優先
+  let labelLayer = null;
+  map.createPane("labels");
+  map.getPane("labels").style.zIndex = 350;      // 水彩(200) の上、ルート(400) の下
+  map.getPane("labels").style.pointerEvents = "none";
+  const KEEP = /^(label_|water_name|waterway_line_label|highway-name-(major|minor)|poi_transit|airport)/;
+  fetch("https://tiles.openfreemap.org/styles/liberty")
+    .then((r) => r.json())
+    .then((style) => {
+      style.layers = style.layers.filter((l) => l.type === "symbol" && KEEP.test(l.id)).map((l) => {
+        l.layout = { ...l.layout, "text-field": ["coalesce", ["get", "name:ja"], ["get", "name:zh"], ["get", "name"]] };
+        l.paint = { ...l.paint, "text-color": "#3b3226", "text-halo-color": "rgba(255,250,238,.92)", "text-halo-width": 1.6 };
+        return l;
+      });
+      labelLayer = L.maplibreGL({
+        style,
+        pane: "labels",
+        interactive: false,
+        attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> · <a href="https://www.openmaptiles.org/">OpenMapTiles</a>'
+      }).addTo(map);
+    })
+    .catch(() => {});
+
+  $("#btn-labels").onclick = (e) => {
+    if (!labelLayer) return;
+    const on = map.hasLayer(labelLayer);
+    on ? map.removeLayer(labelLayer) : labelLayer.addTo(map);
+    e.currentTarget.classList.toggle("active", !on);
   };
-  const gl = (style, cls) => {
-    const layer = L.maplibreGL({ style: `https://tiles.openfreemap.org/styles/${style}`, attribution: ofmAttr });
-    layer.on("add", () => {
-      const c = layer.getContainer && layer.getContainer();
-      if (c) c.classList.toggle("paper-tiles", !!cls);
-      if (!layer._zh) { layer._zh = true; zhLabels(layer); }
-    });
-    return layer;
-  };
-  const layers = {
-    paper: gl("liberty", true),
-    light: gl("positron", false),
-    // 水彩：Stadia Maps 免费账号，需在后台登记 github.io 域名后才能在线上显示
-    watercolor: L.tileLayer("https://tiles.stadiamaps.com/tiles/stamen_watercolor/{z}/{x}/{y}.jpg",
-      { maxZoom: 16, attribution: '&copy; <a href="https://stadiamaps.com/">Stadia Maps</a> &copy; <a href="https://stamen.com/">Stamen</a> &copy; OpenStreetMap' })
-  };
-  let curLayer = layers.paper.addTo(map);
-  document.querySelectorAll("#layer-switch .chip").forEach((b) => b.addEventListener("click", () => {
-    map.removeLayer(curLayer);
-    curLayer = layers[b.dataset.layer].addTo(map);
-    document.querySelectorAll("#layer-switch .chip").forEach((x) => x.classList.toggle("active", x === b));
-  }));
 
   const pinIcon = (color, icon, small) => L.divIcon({
     className: "",
@@ -80,7 +97,7 @@
     iconAnchor: small ? [11, 11] : [20, 20]
   });
 
-  // 航线弧线（二次贝塞尔，在墨卡托投影里画，看起来更像手绘）
+  // 航路の弧（メルカトル上の二次ベジェ曲線）
   function arc(a, b, bend = 0.18, n = 64) {
     const P = (ll) => L.CRS.EPSG3857.project(L.latLng(ll));
     const U = (p) => L.CRS.EPSG3857.unproject(p);
@@ -93,13 +110,12 @@
       const t = i / n, u = 1 - t;
       pts.push(U(L.point(u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x, u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y)));
     }
-    // 中点切线方向 → 飞机朝向（用屏幕像素坐标，y 向下）
     const q0 = L.CRS.EPSG3857.latLngToPoint(L.latLng(a), 0), q2 = L.CRS.EPSG3857.latLngToPoint(L.latLng(b), 0);
     const angle = Math.atan2(q2.y - q0.y, q2.x - q0.x) * 180 / Math.PI;
     return { pts, mid: pts[n / 2], angle };
   }
 
-  /* ---------- 页签 + 手帐 ---------- */
+  /* ---------- タブ + 手帳 ---------- */
   const tabs = $("#tabs"), journal = $("#journal");
   let dayGroup = null, segs = [];
 
@@ -113,16 +129,17 @@
   });
 
   function withGaps(items) {
-    // 两段之间自动插入"空档"提示（≥30 分钟）
+    // 移動のあと、次の予定まで 30 分以上あれば自動で表示
     const out = [];
     let lastArr = null;
     items.forEach((it) => {
-      if (it.dep && lastArr != null) {
-        const g = utcMins(it.dep) - lastArr;
-        if (g >= 30) out.push({ type: "gap", text: `空档 ${fmtDurCN(g)}`, auto: true });
+      const st = startPt(it);
+      if (st && lastArr != null) {
+        const g = utc(st.time, st.tz) - lastArr;
+        if (g >= 30) out.push({ type: "gap", text: `${it.type === "flight" ? "搭乗まで" : "次の予定まで"} ${fmtDurJP(g)}` });
       }
       out.push(it);
-      if (it.arr) lastArr = utcMins(it.arr);
+      if (it.arr) lastArr = utc(it.arr.time, it.arr.tz);
       else if (it.type !== "transfer") lastArr = null;
     });
     return out;
@@ -130,17 +147,29 @@
 
   function cardHTML(it) {
     const c = it.color || "var(--ink)";
+    const ico = (color) => `<div class="ico" style="--c:${color};--icon:${ICON(TYPE[it.type].icon)}"></div>`;
+
     if (it.type === "transfer" || it.type === "gap") {
-      return `<div class="ico" style="--c:${it.type === "gap" ? "var(--blue)" : "var(--mustard)"};--icon:${ICON(TYPE[it.type].icon)}"></div>
-              <span class="note">${it.text}</span>`;
+      return `${ico(it.type === "gap" ? "var(--blue)" : "var(--mustard)")}<span class="note">${it.text}</span>`;
     }
+
+    if (PLACE.includes(it.type)) {
+      return `${ico(c)}
+        <div class="card place" style="--c:${c}">
+          <div class="t">${it.time || "--:--"}</div>
+          <div class="body">
+            ${it.lead ? `<div class="lead">${it.lead} →</div>` : ""}
+            <span class="tag">${it.tag || ""}</span>
+            <div class="p">${it.place}</div>
+            <div class="e">${it.en || ""}</div>
+            ${it.note ? `<div class="memo">${it.note}</div>` : ""}
+          </div>
+        </div>`;
+    }
+
     const dep = it.dep || {}, arr = it.arr || {};
-    let mid = "";
-    const du = utcMins(arr) - utcMins(dep);
-    if (dep.time && arr.time) mid = fmtDur(du);
-    if (it.type === "flight") {
-      mid = [mid, km(dep.ll, arr.ll).toLocaleString() + " km"].filter(Boolean).join(" · ");
-    }
+    let mid = dep.time && arr.time ? fmtDur(utc(arr.time, arr.tz) - utc(dep.time, dep.tz)) : "";
+    if (it.type === "flight") mid = [mid, km(dep.ll, arr.ll).toLocaleString() + " km"].filter(Boolean).join(" · ");
     const tag = it.type === "flight" ? `${it.no} · ${it.airline}` : it.line;
     const leg = (p, cls) => `
       <div class="leg ${cls}">
@@ -149,11 +178,11 @@
         <div class="p">${p.place}</div>
         <div class="e">${p.en || ""}</div>
       </div>`;
-    return `<div class="ico" style="--c:${c};--icon:${ICON(TYPE[it.type].icon)}"></div>
+    return `${ico(c)}
       <div class="card" style="--c:${c}">
         <span class="tag">${tag}</span>
         <div class="legs">${leg(dep, "from")}<div class="arrow" style="--c:${c}">${mid}</div>${leg(arr, "to")}</div>
-        ${it.note ? `<p class="hand" style="margin:6px 0 0">${it.note}</p>` : ""}
+        ${it.note ? `<div class="memo">${it.note}</div>` : ""}
       </div>`;
   }
 
@@ -168,7 +197,7 @@
         <div class="day-head">
           <div class="day-num">D${i + 1}</div>
           <div class="day-meta">
-            <div class="date">${dt.getFullYear()}.${dt.getMonth() + 1}.${dt.getDate()} · 周${WEEK[dt.getDay()]}</div>
+            <div class="date">${dt.getFullYear()}.${dt.getMonth() + 1}.${dt.getDate()} · ${WEEK[dt.getDay()]}曜日</div>
             <h2>${d.title}</h2>
           </div>
           ${d.stamp ? `<div class="stamp"><span>${d.stamp.top}</span><i>${d.stamp.mid}</i><span>${d.stamp.bottom}</span></div>` : ""}
@@ -193,22 +222,32 @@
     dayGroup = L.featureGroup().addTo(map);
     segs = [];
     const placed = new Set();
-    const addPin = (p, color, icon, small) => {
+    const addPin = (p, color, icon, small, label) => {
       const key = p.ll.join(",");
       if (placed.has(key)) return;
       placed.add(key);
       L.marker(p.ll, { icon: pinIcon(color, icon, small), zIndexOffset: small ? 0 : 500 })
-        .bindTooltip(`${p.time ? `<b>${p.time}</b>` : ""}${p.place}`, { className: "lbl", direction: "top", offset: [0, -16], permanent: false })
+        .bindTooltip(`${p.time ? `<b>${p.time}</b>` : ""}${label || p.place}`, { className: "lbl", direction: "top", offset: [0, -16] })
         .addTo(dayGroup);
     };
 
+    let prevEnd = null;
     items.forEach((it, k) => {
       const seg = { k, layers: [], bounds: null };
+
+      // 場所どうしは点線でつなぐ（順路のイメージ、実際の経路ではない）
+      const st = startPt(it);
+      if (st && prevEnd && !it.dep) {
+        const link = L.polyline([prevEnd.ll, st.ll], { color: "#5a4a38", weight: 2.5, opacity: .75, dashArray: "2 7", lineCap: "round" }).addTo(dayGroup);
+        seg.layers.push(link);
+        seg.link = L.latLngBounds([prevEnd.ll, st.ll]);
+      }
+
       if (it.type === "train" || it.type === "walk") {
         const pts = it.path || [it.dep.ll, it.arr.ll];
-        const casing = L.polyline(pts, { color: "#fffaf0", weight: 9, opacity: .9 }).addTo(dayGroup);
+        L.polyline(pts, { color: "#fffaf0", weight: 9, opacity: .9 }).addTo(dayGroup);
         const line = L.polyline(pts, { color: it.color, weight: 5, opacity: .95, dashArray: it.type === "walk" ? "2 8" : null }).addTo(dayGroup);
-        seg.layers = [line]; seg.base = 5; seg.bounds = line.getBounds();
+        seg.layers.push(line); seg.bounds = line.getBounds();
         addPin(it.dep, it.color, "train", true);
         addPin(it.arr, it.color, "train", true);
       } else if (it.type === "flight") {
@@ -218,41 +257,47 @@
           interactive: false,
           icon: L.divIcon({ className: "", html: `<div class="plane-mk" style="transform:rotate(${a.angle}deg)"></div>`, iconSize: [30, 30], iconAnchor: [15, 15] })
         }).addTo(dayGroup);
-        seg.layers = [line]; seg.base = 3; seg.bounds = line.getBounds();
-        addPin({ ...it.dep, place: `${it.dep.code} ${it.dep.place}` }, it.color, "plane-departure");
-        addPin({ ...it.arr, place: `${it.arr.code} ${it.arr.place}` }, it.color, "plane-arrival");
+        seg.layers.push(line); seg.bounds = line.getBounds();
+        addPin(it.dep, it.color, "plane-departure", false, `${it.dep.code} ${it.dep.place}`);
+        addPin(it.arr, it.color, "plane-arrival", false, `${it.arr.code} ${it.arr.place}`);
+      } else if (PLACE.includes(it.type)) {
+        addPin(it, it.color || "#3b3226", TYPE[it.type].icon, false);
+        seg.bounds = seg.link ? seg.link : L.latLngBounds([it.ll, it.ll]);
       } else if (it.ll) {
-        const c = it.type === "transfer" ? "#e3b04b" : (it.color || "#3b3226");
-        addPin({ ll: it.ll, place: it.text || it.place }, c, TYPE[it.type].icon, false);
+        addPin({ ll: it.ll, place: it.text }, "#e3b04b", TYPE[it.type].icon, true);
         seg.bounds = L.latLngBounds([it.ll, it.ll]);
       }
+      seg.base = seg.layers.map((l) => l.options.weight);
       segs[k] = seg;
+
+      const en = endPt(it);
+      if (en) prevEnd = en;
     });
     fitAll();
   }
 
+  const FLY = { duration: .55, easeLinearity: .4 };
   function fitAll() {
-    if (dayGroup && dayGroup.getLayers().length) map.flyToBounds(dayGroup.getBounds(), { padding: [50, 50], duration: .8 });
+    if (dayGroup && dayGroup.getLayers().length) map.flyToBounds(dayGroup.getBounds(), { padding: [50, 50], ...FLY });
     journal.querySelectorAll(".item").forEach((x) => x.classList.remove("active"));
   }
   function focusSeg(k) {
     const sg = segs[k];
     journal.querySelectorAll(".item").forEach((x) => x.classList.toggle("active", +x.dataset.k === k));
     if (!sg || !sg.bounds) return;
-    if (sg.bounds.getNorthEast().equals(sg.bounds.getSouthWest())) map.flyTo(sg.bounds.getCenter(), 15, { duration: .8 });
-    else map.flyToBounds(sg.bounds, { padding: [60, 60], duration: .8, maxZoom: 15 });
+    if (sg.bounds.getNorthEast().equals(sg.bounds.getSouthWest())) map.flyTo(sg.bounds.getCenter(), 16, FLY);
+    else map.flyToBounds(sg.bounds, { padding: [70, 70], maxZoom: 16, ...FLY });
     if (window.matchMedia("(max-width: 860px)").matches) window.scrollTo({ top: 0, behavior: "smooth" });
   }
   function hl(k, on) {
     const sg = segs[k];
     if (!sg) return;
-    sg.layers.forEach((l) => { l.setStyle({ weight: on ? sg.base + 3 : sg.base }); if (on) l.bringToFront(); });
+    sg.layers.forEach((l, i) => { l.setStyle({ weight: on ? sg.base[i] + 3 : sg.base[i] }); if (on) l.bringToFront(); });
   }
 
   $("#btn-all").onclick = fitAll;
 
-  // 默认打开：旅途中→今天那天，否则第一天
+  // 旅行中は今日の日を、それ以外は 1 日目を開く
   const todayStr = new Date().toLocaleDateString("sv");
-  const idx = Math.max(0, T.days.findIndex((d) => d.date === todayStr));
-  showDay(idx);
+  showDay(Math.max(0, T.days.findIndex((d) => d.date === todayStr)));
 })();

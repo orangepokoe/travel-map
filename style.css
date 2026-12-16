@@ -194,7 +194,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .item.gap .note { color: var(--blue); font-family: var(--hand); font-size: 19px; border: 0;
   background: linear-gradient(transparent 60%, rgba(63,95,138,.15) 60%); }
 
-.foot { text-align: center; color: var(--ink-soft); font-size: 22px; margin-top: 30px; }
+.foot { text-align: center; color: var(--ink-soft); font-size: 18px; letter-spacing: 2px; margin-top: 30px; }
+
+/* 場所カード */
+.card.place { display: flex; gap: 12px; align-items: flex-start; }
+.card.place > .t { font-family: var(--hand); font-weight: 700; font-size: 28px; line-height: 1; padding-top: 2px; min-width: 64px; }
+.card.place .body { flex: 1; }
+.card.place .p { font-size: 17px; font-weight: 700; margin-top: 2px; }
+.card.place .e { font-family: var(--hand); font-size: 15px; color: var(--ink-soft); }
+.card.place .lead { font-size: 13px; color: var(--ink-soft); margin-bottom: 4px; }
+.memo { margin-top: 6px; font-size: 13px; padding: 3px 8px; border-left: 3px solid var(--c); background: rgba(227,176,75,.14); }
 
 /* ---------- 地图 ---------- */
 .map-frame {
@@ -214,12 +223,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .chip-group .chip { border-radius: 0; margin-left: -1.5px; }
 .chip-group .chip:first-child { border-radius: 6px 0 0 6px; }
 .chip-group .chip:last-child { border-radius: 0 6px 6px 0; }
-#btn-all { border-radius: 6px; }
+#btn-all, #btn-labels { border-radius: 6px; }
 .chip.active { background: var(--ink); color: #fffaf0; }
 
 /* 手帐风底图滤镜 */
 .leaflet-container { font-family: var(--cn); }
-.paper-tiles { filter: sepia(.35) saturate(.75) contrast(.92) brightness(1.04) hue-rotate(-6deg); }
+.watercolor-tiles { filter: saturate(.9) brightness(1.03); }
+#map { background: #f3ecdc; }
 .leaflet-control-attribution { font-size: 10px; background: rgba(255,250,240,.8) !important; }
 .leaflet-bar a { background: #fffaf0; color: var(--ink); border-color: var(--line); }
 
@@ -254,4 +264,25 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .map-tools { top: 16px; right: 16px; }
   .page-left { overflow: visible; border-radius: 8px; padding: 20px 16px 30px 36px; }
   .cover h1 { font-size: 32px; }
+}
+
+/* はみ出し防止 */
+.item { min-width: 0; }
+.card { min-width: 0; }
+.legs { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }
+.leg .p, .card.place .p { overflow-wrap: anywhere; }
+.tag { white-space: nowrap; }
+.leaflet-control-attribution { max-width: 70%; line-height: 1.3; }
+
+@media (max-width: 860px) {
+  .leaflet-control-attribution { font-size: 8px; max-width: 85%; }
+  .card.place > .t { min-width: 0; font-size: 24px; }
+  .leg .t { font-size: 22px; }
+  .arrow::before { width: 28px; }
+  .item.gap .note { font-size: 16px; }
+}
+@media (max-width: 520px) {
+  .legs { grid-template-columns: 1fr 1fr; row-gap: 2px; }
+  .legs .arrow { grid-row: 2; grid-column: 1 / -1; }
+  .legs .leg.to { grid-row: 1; grid-column: 2; }
 }

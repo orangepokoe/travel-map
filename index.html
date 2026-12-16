@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="ja">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>旅行手帐 · 2027</title>
+  <title>旅の手帳 · 2027</title>
   <link rel="icon" href="assets/icons/plane.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.css">
@@ -14,7 +14,7 @@
 </head>
 <body>
   <div class="desk">
-    <!-- 左页：手帐 -->
+    <!-- 左ページ：手帳 -->
     <section class="page page-left">
       <header class="cover">
         <span class="tape tape-a"></span>
@@ -22,11 +22,11 @@
         <h1 id="title"></h1>
         <div class="ticket">
           <div class="ticket-main">
-            <span class="label">DEPART</span>
+            <span class="label">出発日 · DEPART</span>
             <strong id="ticket-date"></strong>
           </div>
           <div class="ticket-stub">
-            <span class="label">倒计时</span>
+            <span class="label">カウントダウン</span>
             <strong id="countdown"></strong>
           </div>
         </div>
@@ -36,22 +36,18 @@
 
       <div class="journal" id="journal"></div>
 
-      <footer class="foot hand">— have a nice trip —</footer>
+      <footer class="foot">— よい旅を —</footer>
     </section>
 
-    <!-- 右页：地图 -->
+    <!-- 右ページ：地図 -->
     <section class="page page-right">
       <div class="map-frame">
         <span class="tape tape-b"></span>
         <span class="tape tape-c"></span>
         <div id="map"></div>
         <div class="map-tools">
-          <button id="btn-all" class="chip">全程</button>
-          <div class="chip-group" id="layer-switch">
-            <button class="chip active" data-layer="paper">手帐</button>
-            <button class="chip" data-layer="light">清爽</button>
-            <button class="chip" data-layer="watercolor">水彩</button>
-          </div>
+          <button id="btn-labels" class="chip active">地名</button>
+          <button id="btn-all" class="chip">全体を見る</button>
         </div>
         <p class="map-caption hand" id="map-caption"></p>
       </div>
