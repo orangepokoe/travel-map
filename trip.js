@@ -24,7 +24,7 @@ window.TRIP = {
           logos: ["assets/logos/jr-west.svg"],
           color: "#d9573b",
           dep: { time: "05:31", place: "桃谷", en: "Momodani", ll: [34.6603, 135.5303], tz: 9 },
-          arr: { place: "新今宮", en: "Shin-Imamiya", ll: [34.6505, 135.5012], tz: 9 },
+          arr: { time: "05:38", place: "新今宮", en: "Shin-Imamiya", ll: [34.6505, 135.5012], tz: 9 },
           path: [
             [34.6603, 135.5303],
             [34.6478, 135.5233], // 寺田町
@@ -34,7 +34,7 @@ window.TRIP = {
         },
         {
           type: "transfer",
-          text: "新今宮で 南海本線 に乗り換え",
+          text: "新今宮で 南海本線 に乗り換え（9分）",
           ll: [34.6505, 135.5012]
         },
         {
@@ -42,7 +42,7 @@ window.TRIP = {
           line: "南海本線・空港急行",
           logos: ["assets/logos/nankai.svg"],
           color: "#4f7f6a",
-          dep: { place: "新今宮", en: "Shin-Imamiya", ll: [34.6505, 135.5012], tz: 9 },
+          dep: { time: "05:47", place: "新今宮", en: "Shin-Imamiya", ll: [34.6505, 135.5012], tz: 9 },
           arr: { time: "06:28", place: "関西空港 T1", en: "Kansai Airport", ll: [34.4326, 135.2443], tz: 9 },
           path: [
             [34.6505, 135.5012],
