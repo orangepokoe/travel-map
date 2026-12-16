@@ -6,6 +6,7 @@
     train:    { icon: "train" },
     metro:    { icon: "train" },
     car:      { icon: "car" },
+    stroll:   { icon: "walk" },
     flight:   { icon: "plane-departure" },
     transfer: { icon: "transfer" },
     walk:     { icon: "walk" },
@@ -273,7 +274,7 @@
     if (PLACE.includes(it.type)) {
       return `${ico(c)}
         <div class="card place" style="--c:${c}">
-          ${it.time ? `<div class="t">${it.time}</div>` : ""}
+          ${it.time || it.end ? `<div class="t">${it.time || ""}${it.end ? `<small>〜${it.end}</small>` : ""}</div>` : ""}
           <div class="body">
             ${it.lead ? `<div class="lead">${it.lead} →</div>` : ""}
             ${it.logos ? `<div class="logos place-logos">${it.logos.map((src) => `<img src="${src}" alt="">`).join("")}</div>` : ""}
@@ -287,7 +288,7 @@
 
     const dep = it.dep || {}, arr = it.arr || {};
     let mid = dep.time && arr.time ? fmtDur(utc(arr.time, arr.tz) - utc(dep.time, dep.tz)) : it.est ? `約${it.est}分` : "";
-    if (it.type === "car" && it.km) mid = [mid, `${it.km}km`].filter(Boolean).join(" · ");
+    if ((it.type === "car" || it.type === "stroll") && it.km) mid = [mid, `${it.km}km`].filter(Boolean).join(" · ");
     if (it.type === "flight") mid = [mid, km(dep.ll, arr.ll).toLocaleString() + " km"].filter(Boolean).join(" · ");
     const tag = (it.type === "flight" ? `${it.no} · ${it.airline}` : it.line) + (it.suggest ? "（提案ルート）" : "");
     const leg = (p, cls) => `
@@ -393,9 +394,13 @@
         seg.lls.push(prevEnd.ll, st.ll);
       }
 
-      if (["train", "metro", "car", "walk"].includes(it.type)) {
+      if (["train", "metro", "car", "walk", "stroll"].includes(it.type)) {
         const pts = it.path || [it.dep.ll, it.arr.ll];
-        addLine(seg, it.type === "walk" ? "walk" : it.type === "car" ? "car" : "rail", pts, it.color);
+        addLine(seg, it.type === "walk" || it.type === "stroll" ? "walk" : it.type === "car" ? "car" : "rail", pts, it.color);
+        (it.spots || []).forEach((sp) => {
+          addMarker(sp.ll, `<div class="spot-mk" style="--c:${it.color}"><i></i><span>${sp.name}</span></div>`, sp.name);
+          seg.lls.push(sp.ll);
+        });
         seg.lls.push(...pts);
         if (it.type === "train" || it.type === "metro") {
           addPin(it.dep, it.color, "train", true, `${it.dep.place}駅`);

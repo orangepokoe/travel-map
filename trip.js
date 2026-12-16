@@ -228,11 +228,37 @@ window.TRIP = {
           type: "food",
           tz: 8,
           tag: "夕食",
+          end: "20:00",
           place: "南門涮肉 什刹海店",
           en: "Nanmen Shuanrou",
           note: "羊肉のしゃぶしゃぶ（涮羊肉）",
           ll: [39.9357, 116.3859],
           color: "#7a5a9a"
+        },
+        {
+          type: "stroll",
+          line: "什刹海さんぽ（提案コース）",
+          color: "#2a8c8c",
+          route: "shichahai-stroll",
+          dep: { time: "20:00", place: "南門涮肉", ll: [39.9357, 116.3859], tz: 8 },
+          arr: { time: "21:00", place: "鼓楼前", en: "Drum Tower", ll: [39.9385, 116.3898], tz: 8 },
+          spots: [
+            { name: "銀錠橋", ll: [39.93761, 116.38717] },
+            { name: "後海（湖畔のバー街）", ll: [39.9408, 116.3795] },
+            { name: "煙袋斜街", ll: [39.93768, 116.38860] },
+            { name: "鼓楼", ll: [39.93931, 116.38974] }
+          ],
+          note: "前海の北岸 → 銀錠橋 → 後海をぐるっと一周 → 煙袋斜街 → 鼓楼。ゆっくり歩いて写真を撮りながら1時間ほど"
+        },
+        {
+          type: "car",
+          line: "配車アプリ（DiDi など）",
+          suggest: true,
+          color: "#8a6d3b",
+          route: "gulou-hotel",
+          dep: { time: "21:00", place: "鼓楼前", en: "Drum Tower", ll: [39.9385, 116.3898], tz: 8 },
+          arr: { place: "西直門のホテル", en: "Xizhimen", ll: [39.9400, 116.3525], tz: 8 },
+          note: "約5km、夜は空いていれば15分ほど。地下鉄なら 8号線 什刹海 → 鼓楼大街で 2号線 に乗り換え → 西直門（2駅）"
         }
       ]
     }
