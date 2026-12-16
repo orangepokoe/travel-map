@@ -139,6 +139,56 @@
   map.addLayer({ id: "link", type: "line", source: "route", filter: ["==", ["get", "kind"], "link"],
     layout: { "line-cap": "round" },
     paint: { "line-color": "#5a4a38", "line-opacity": .8, "line-width": W(2.5), "line-dasharray": [0.1, 2.6] } });
+  // 簡易航図（出発方式・ILS・復行・待機・VOR など）。ズームすると表示、クリックで詳細
+  map.addSource("charts", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+  const CC = window.CHART_COL || {};
+  const cf = (k) => ["==", ["get", "kind"], k];
+  const CZ = 7.5;
+  map.addLayer({ id: "ch-feather", type: "fill", source: "charts", minzoom: CZ, filter: cf("feather"), paint: { "fill-color": CC.loc, "fill-opacity": ["get", "op"] } });
+  map.addLayer({ id: "ch-feather-line", type: "line", source: "charts", minzoom: CZ, filter: cf("feather"), paint: { "line-color": CC.loc, "line-width": 1 } });
+  map.addLayer({ id: "ch-loc", type: "line", source: "charts", minzoom: CZ, filter: cf("loc"), paint: { "line-color": CC.loc, "line-width": 1.4, "line-dasharray": [6, 3] } });
+  map.addLayer({ id: "ch-radial", type: "line", source: "charts", minzoom: CZ, filter: cf("radial"), paint: { "line-color": CC.radial, "line-width": 1.3, "line-dasharray": [4, 3] } });
+  map.addLayer({ id: "ch-hold", type: "line", source: "charts", minzoom: CZ, filter: cf("hold"), paint: { "line-color": CC.hold, "line-width": 2.2 } });
+  map.addLayer({ id: "ch-proc", type: "line", source: "charts", minzoom: CZ, filter: cf("proc"), layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": CC.proc, "line-width": 3.5, "line-opacity": .9 } });
+  map.addLayer({ id: "ch-missed", type: "line", source: "charts", minzoom: CZ, filter: cf("missed"), layout: { "line-join": "round" }, paint: { "line-color": CC.missed, "line-width": 3, "line-dasharray": [2.5, 1.5] } });
+  map.addLayer({ id: "ch-rwy", type: "line", source: "charts", minzoom: 9, filter: cf("rwy"),
+    paint: { "line-color": "#2b2b2b", "line-width": ["interpolate", ["exponential", 2], ["zoom"], 9, 2, 12, 6, 15, 40] } });
+  // クリック判定を広げるための透明な太線
+  map.addLayer({ id: "ch-hit", type: "line", source: "charts", minzoom: CZ, filter: ["in", ["get", "kind"], ["literal", ["proc", "missed", "hold", "loc", "radial"]]], paint: { "line-color": "#000", "line-opacity": 0, "line-width": 16 } });
+  ["ch-hit", "ch-feather"].forEach((id) => {
+    map.on("click", id, (e) => window.openChart && window.openChart(e.features[0].properties.chart));
+    map.on("mouseenter", id, () => (map.getCanvas().style.cursor = "pointer"));
+    map.on("mouseleave", id, () => (map.getCanvas().style.cursor = ""));
+  });
+  let chartMarkers = [];
+  const syncChartMarkers = () => {
+    const on = map.getZoom() >= CZ;
+    chartMarkers.forEach((m) => (m.getElement().style.display = on ? "" : "none"));
+  };
+  map.on("zoom", syncChartMarkers);
+  function drawCharts(ids) {
+    chartMarkers.forEach((m) => m.remove());
+    chartMarkers = [];
+    const feats = [];
+    if (window.chartGeo) ids.forEach((id) => {
+      const ch = window.CHARTS[id];
+      const g = window.chartGeo(id, { skipTrack: true });
+      g.feats.forEach((f) => { f.properties.chart = id; feats.push(f); });
+      const add = (ll, html, cls) => {
+        const el = document.createElement("div");
+        el.className = "chart-mk" + (cls ? " " + cls : "");
+        el.innerHTML = html;
+        el.addEventListener("click", (e) => { e.stopPropagation(); window.openChart(id); });
+        chartMarkers.push(new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat(xy(ll)).addTo(map));
+      };
+      g.marks.forEach((m) => add(m.ll, m.html));
+      // 詳細を開くためのバッジ
+      add(ch.badge || ch.view.center, `<button class="chart-badge">📐 ${ch.tab}<small>クリックで詳細</small></button>`, "badge");
+    });
+    map.getSource("charts").setData({ type: "FeatureCollection", features: feats });
+    syncChartMarkers();
+  }
+
   // 地名はルートの上に重ねる
   LABEL_IDS.forEach((id) => map.moveLayer(id));
 
@@ -393,6 +443,7 @@
     renderAreaChips();
 
     map.getSource("route").setData({ type: "FeatureCollection", features });
+    drawCharts(items.flatMap((it) => (it.charts || []).map((c) => c[0])));
     dayBounds = all.length ? boundsOf(all) : null;
     fitAll();
   }

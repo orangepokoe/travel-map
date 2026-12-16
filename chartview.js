@@ -105,6 +105,47 @@
   const vorHTML = (n) => `<div class="c-vor"><svg width="30" height="30" viewBox="-15 -15 30 30"><polygon points="-7,-12 7,-12 14,0 7,12 -7,12 -14,0" fill="#fff" stroke="${COL.proc}" stroke-width="2"/><circle r="2.5" fill="${COL.proc}"/></svg><div class="c-box">${n.name}<br><b>${n.id}</b> ${n.freq}<br><small>${n.type}</small></div></div>`;
   const fixHTML = (f) => `<div class="c-fix"><svg width="18" height="16" viewBox="0 0 18 16"><polygon points="9,1 17,15 1,15" fill="#fff" stroke="${COL.proc}" stroke-width="2"/></svg><div class="c-label">${f.id}${f.note ? `<small>${f.note}</small>` : ""}</div></div>`;
 
+  // 航図の線と記号をまとめて作る（メイン地図と航図ビューアで共用）
+  function buildGeo(ch, opt = {}) {
+    const feats = [], marks = [];
+    const mk = (ll, html) => marks.push({ ll, html });
+    ch.runways.forEach((r) => {
+      feats.push(line("rwy", [r.a, r.b]));
+      if (opt.rwyLabels) {
+        const brg = bearing(r.a, r.b);
+        mk(offset(r.a, brg + 180, 0.9), `<div class="c-rwy">${r.la}</div>`);
+        mk(offset(r.b, brg, 0.9), `<div class="c-rwy">${r.lb}</div>`);
+      }
+    });
+    if (ch.localizer) {
+      const L = ch.localizer, back = bearing(L.end, L.thr);
+      feats.push(line("loc", [L.thr, offset(L.thr, back, L.lengthKm)]));
+      const fl = offset(L.thr, back, 14), w = 1.6;
+      feats.push(poly("feather", [L.thr, offset(fl, back - 90, w), fl], { op: 0.35 }), poly("feather", [L.thr, fl, offset(fl, back + 90, w)], { op: 0.04 }));
+      mk(offset(L.thr, back, 20), `<div class="c-note c-loclabel">ILS RWY 01<br>${Math.round(bearing(L.thr, L.end))}°（真方位）<br>降下角 3°</div>`);
+    }
+    ch.lines.forEach((l) => {
+      if (l.kind === "track" && opt.skipTrack) return;
+      feats.push(line(l.kind, l.pts));
+      if (l.kind === "proc" || l.kind === "missed") {
+        for (let i = 1; i < l.pts.length; i++) {
+          if (dist(l.pts[i - 1], l.pts[i]) < 2.5) continue;
+          mk([(l.pts[i - 1][0] + l.pts[i][0]) / 2, (l.pts[i - 1][1] + l.pts[i][1]) / 2], arrowHTML(bearing(l.pts[i - 1], l.pts[i]), COL[l.kind]));
+        }
+      }
+      if (l.kind === "radial" && l.label) {
+        mk([(l.pts[0][0] + l.pts[1][0]) / 2, (l.pts[0][1] + l.pts[1][1]) / 2], `<div class="c-radial" style="transform:rotate(${bearing(l.pts[0], l.pts[1]) - 90}deg)">${l.label}</div>`);
+      }
+    });
+    if (ch.hold) feats.push(line("hold", holdPts(ch.hold)));
+    ch.navaids.forEach((n) => mk(n.ll, vorHTML(n)));
+    ch.fixes.forEach((f) => mk(f.ll, fixHTML(f)));
+    if (opt.notes) ch.notes.forEach((n) => mk(n.ll, `<div class="c-note">${n.text}</div>`));
+    return { feats, marks };
+  }
+  window.chartGeo = (id, opt) => buildGeo(C[id], opt);
+  window.CHART_COL = COL;
+
   function render(id) {
     const ch = C[id];
     current = id;
@@ -137,40 +178,9 @@
     initMap().then(() => {
       markers.forEach((m) => m.remove());
       markers = [];
-      const feats = [];
-      ch.runways.forEach((r) => {
-        feats.push(line("rwy", [r.a, r.b]));
-        const brg = bearing(r.a, r.b);
-        addMk(offset(r.a, brg + 180, 0.9), `<div class="c-rwy">${r.la}</div>`);
-        addMk(offset(r.b, brg, 0.9), `<div class="c-rwy">${r.lb}</div>`);
-      });
-      if (ch.localizer) {
-        const L = ch.localizer, back = bearing(L.end, L.thr);
-        const far = offset(L.thr, back, L.lengthKm);
-        feats.push(line("loc", [L.thr, far]));
-        const fl = offset(L.thr, back, 14), w = 1.6;
-        const left = offset(fl, back - 90, w), right = offset(fl, back + 90, w);
-        feats.push(poly("feather", [L.thr, left, fl], { op: 0.35 }), poly("feather", [L.thr, fl, right], { op: 0.04 }));
-        addMk(offset(L.thr, back, 20), `<div class="c-note c-loclabel">ILS RWY 01<br>${Math.round(bearing(L.thr, L.end))}°（真方位）<br>降下角 3°</div>`);
-      }
-      ch.lines.forEach((l) => {
-        feats.push(line(l.kind, l.pts));
-        if (l.kind === "proc" || l.kind === "missed") {
-          for (let i = 1; i < l.pts.length; i++) {
-            if (dist(l.pts[i - 1], l.pts[i]) < 2.5) continue;
-            const mid = [(l.pts[i - 1][0] + l.pts[i][0]) / 2, (l.pts[i - 1][1] + l.pts[i][1]) / 2];
-            addMk(mid, arrowHTML(bearing(l.pts[i - 1], l.pts[i]), COL[l.kind]));
-          }
-        }
-        if (l.kind === "radial" && l.label) {
-          const mid = [(l.pts[0][0] + l.pts[1][0]) / 2, (l.pts[0][1] + l.pts[1][1]) / 2];
-          addMk(mid, `<div class="c-radial" style="transform:rotate(${bearing(l.pts[0], l.pts[1]) - 90}deg)">${l.label}</div>`);
-        }
-      });
-      if (ch.hold) feats.push(line("hold", holdPts(ch.hold)));
-      ch.navaids.forEach((n) => addMk(n.ll, vorHTML(n)));
-      ch.fixes.forEach((f) => addMk(f.ll, fixHTML(f)));
-      ch.notes.forEach((n) => addMk(n.ll, `<div class="c-note">${n.text}</div>`));
+      const g = buildGeo(ch, { notes: true, rwyLabels: true });
+      const feats = g.feats;
+      g.marks.forEach((m) => addMk(m.ll, m.html));
       map.getSource("chart").setData({ type: "FeatureCollection", features: feats });
       map.resize();
       // 方式・航跡・滑走路がすべて入るように表示範囲を合わせる
