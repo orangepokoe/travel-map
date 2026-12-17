@@ -241,7 +241,7 @@
   const highlights = (d) => {
     const hs = d.items.flatMap((it) =>
       it.type === "flight" ? [`✈ ${it.no}`] : it.type === "spot" || it.type === "food" ? [it.place.split(" ")[0]] : it.type === "stroll" ? [it.line.replace(/（.*）/, "")] : []);
-    return hs.length ? hs.slice(0, 4).join(" · ") + (hs.length > 4 ? " …" : "") : "予定はまだ白紙";
+    return hs.length ? hs.slice(0, 4).join(" · ") + (hs.length > 4 ? " …" : "") : d.blank ? d.blank[0] : "予定はまだ白紙";
   };
 
   T.days.forEach((d, i) => {
@@ -258,6 +258,11 @@
   function toggleMenu(open = dnList.hidden) {
     dnList.hidden = !open;
     dnCur.setAttribute("aria-expanded", open);
+    // 開いた目次が画面の下にはみ出すなら、全部見えるところまでスクロール
+    if (open) {
+      const over = dnList.getBoundingClientRect().bottom - window.innerHeight + 12;
+      if (over > 0) window.scrollBy({ top: over, behavior: "smooth" });
+    }
   }
   dnCur.onclick = (e) => { e.stopPropagation(); toggleMenu(); };
   document.addEventListener("click", (e) => { if (!e.target.closest("#daynav")) toggleMenu(false); });
@@ -364,7 +369,7 @@
           </div>
           ${d.stamp ? `<div class="stamp"><span>${d.stamp.top}</span><i>${d.stamp.mid}</i><span>${d.stamp.bottom}</span></div>` : ""}
         </div>
-        ${items.length ? "" : `<div class="blank-day"><b>この日はまだ白紙です</b><span>予定が決まったら書き込みましょう ✎</span></div>`}
+        ${items.length ? "" : `<div class="blank-day"><b>${d.blank ? d.blank[0] : "この日はまだ白紙です"}</b><span>${d.blank ? d.blank[1] : "予定が決まったら書き込みましょう ✎"}</span></div>`}
         <ol class="timeline">
           ${items.map((it, k) => `<li class="item ${["transfer", "gap", "walk"].includes(it.type) ? "mini " + it.type : ""}" data-k="${k}">${cardHTML(it)}</li>`).join("")}
         </ol>
@@ -452,10 +457,15 @@
             const next = it.track[i + 1];
             if (next) addLine(seg, "flight", [part[part.length - 1], next[0]], it.color);
           });
-          const main = it.track.reduce((a, b) => (a.length >= b.length ? a : b));
-          const m = Math.floor(main.length / 2);
-          const p0 = merc(main[m - 1]), p1 = merc(main[m + 1]);
-          addMarker(main[m], `<div class="plane-mk" style="transform:rotate(${Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) * 180 / Math.PI}deg)"></div>`);
+          // いちばん長い区間の「距離の」まん中に飛行機を置く（点の数ではなく）
+          const main = it.track.reduce((a, b) => (km(a[0], a[a.length - 1]) >= km(b[0], b[b.length - 1]) ? a : b));
+          const segLen = main.slice(1).map((p, k) => km(main[k], p));
+          let half = segLen.reduce((x, y) => x + y, 0) / 2, k = 0;
+          while (k < segLen.length - 1 && half > segLen[k]) half -= segLen[k++];
+          const t = segLen[k] ? half / segLen[k] : 0;
+          const pos = [main[k][0] + (main[k + 1][0] - main[k][0]) * t, main[k][1] + (main[k + 1][1] - main[k][1]) * t];
+          const p0 = merc(main[k]), p1 = merc(main[k + 1]);
+          addMarker(pos, `<div class="plane-mk" style="transform:rotate(${Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) * 180 / Math.PI}deg)"></div>`);
           [it.dep.rwy, it.arr.rwy].filter(Boolean).forEach((r) => addMarker(r.ll, `<div class="rwy">${r.name}</div>`));
         } else {
           const a = arc(it.dep.ll, it.arr.ll);
