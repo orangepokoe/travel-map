@@ -31,7 +31,12 @@
         </div>
       </header>
 
-      <nav class="tabs" id="tabs"></nav>
+      <nav class="daynav" id="daynav">
+        <button class="dn-step" id="dn-prev" aria-label="前の日">‹</button>
+        <button class="dn-cur" id="dn-cur" aria-expanded="false" aria-controls="dn-list"></button>
+        <button class="dn-step" id="dn-next" aria-label="次の日">›</button>
+        <ol class="dn-list" id="dn-list" hidden></ol>
+      </nav>
 
       <div class="journal" id="journal"></div>
 

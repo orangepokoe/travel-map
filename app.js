@@ -229,18 +229,45 @@
   }
   const pinHTML = (color, icon, small) => `<div class="pin${small ? " small" : ""}" style="--c:${color};--icon:${ICON(icon)}"></div>`;
 
-  /* ---------- タブ + 手帳 ---------- */
-  const tabs = $("#tabs"), journal = $("#journal");
+  /* ---------- 日付メニュー（目次） + 手帳 ---------- */
+  const journal = $("#journal");
+  const dnList = $("#dn-list"), dnCur = $("#dn-cur"), dnPrev = $("#dn-prev"), dnNext = $("#dn-next");
   let segs = [], dayBounds = null, areas = [];
 
+  const md = (d) => { const dt = pDate(d.date); return `${dt.getMonth() + 1}/${dt.getDate()}`; };
+  const wd = (d) => WEEK[pDate(d.date).getDay()];
+  // その日のハイライト：便名・観光地・食事を最大4つ
+  const highlights = (d) => {
+    const hs = d.items.flatMap((it) =>
+      it.type === "flight" ? [`✈ ${it.no}`] : it.type === "spot" || it.type === "food" ? [it.place.split(" ")[0]] : it.type === "stroll" ? [it.line.replace(/（.*）/, "")] : []);
+    return hs.length ? hs.slice(0, 4).join(" · ") + (hs.length > 4 ? " …" : "") : "予定はまだ白紙";
+  };
+
   T.days.forEach((d, i) => {
-    const dt = pDate(d.date);
-    const b = document.createElement("button");
-    b.className = "tab";
-    b.innerHTML = `<b>D${i + 1}</b><small>${dt.getMonth() + 1}/${dt.getDate()}</small>`;
-    b.onclick = () => showDay(i);
-    tabs.appendChild(b);
+    const li = document.createElement("li");
+    li.innerHTML = `<button class="dn-item" data-i="${i}">
+        <b class="dn-no">D${i + 1}</b>
+        <span class="dn-date">${md(d)}<small>(${wd(d)})</small></span>
+        <span class="dn-body"><span class="dn-title">${d.title}</span><span class="dn-hl">${highlights(d)}</span></span>
+        <span class="dn-count">${d.items.length ? `${d.items.length}件` : "未定"}</span>
+      </button>`;
+    li.firstElementChild.onclick = () => { toggleMenu(false); showDay(i, true); };
+    dnList.appendChild(li);
   });
+  function toggleMenu(open = dnList.hidden) {
+    dnList.hidden = !open;
+    dnCur.setAttribute("aria-expanded", open);
+  }
+  dnCur.onclick = (e) => { e.stopPropagation(); toggleMenu(); };
+  document.addEventListener("click", (e) => { if (!e.target.closest("#daynav")) toggleMenu(false); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") toggleMenu(false);
+    if (e.target.closest("input, textarea") || $("#chart-modal:not([hidden])")) return;
+    if (e.key === "ArrowLeft" && curDay > 0) showDay(curDay - 1, true);
+    if (e.key === "ArrowRight" && curDay < T.days.length - 1) showDay(curDay + 1, true);
+  });
+  dnPrev.onclick = () => curDay > 0 && showDay(curDay - 1, true);
+  dnNext.onclick = () => curDay < T.days.length - 1 && showDay(curDay + 1, true);
 
   function withGaps(items) {
     // 移動のあと、次の予定まで 30 分以上あれば自動で表示
@@ -316,11 +343,14 @@
   }
 
   let curDay = 0;
-  function showDay(i) {
+  function showDay(i, scroll) {
     curDay = i;
     const d = T.days[i];
     const dt = pDate(d.date);
-    [...tabs.children].forEach((t, k) => t.classList.toggle("active", k === i));
+    dnList.querySelectorAll(".dn-item").forEach((b) => b.classList.toggle("active", +b.dataset.i === i));
+    dnCur.innerHTML = `<b>D${i + 1}</b><span class="dn-date">${md(d)}<small>(${wd(d)})</small></span><span class="dn-title">${d.title}</span><span class="dn-open">目次<i>▾</i></span>`;
+    dnPrev.disabled = i === 0;
+    dnNext.disabled = i === T.days.length - 1;
 
     const items = withGaps(d.items);
     journal.innerHTML = `
@@ -333,6 +363,7 @@
           </div>
           ${d.stamp ? `<div class="stamp"><span>${d.stamp.top}</span><i>${d.stamp.mid}</i><span>${d.stamp.bottom}</span></div>` : ""}
         </div>
+        ${items.length ? "" : `<div class="blank-day"><b>この日はまだ白紙です</b><span>予定が決まったら書き込みましょう ✎</span></div>`}
         <ol class="timeline">
           ${items.map((it, k) => `<li class="item ${["transfer", "gap", "walk"].includes(it.type) ? "mini " + it.type : ""}" data-k="${k}">${cardHTML(it)}</li>`).join("")}
         </ol>
@@ -356,6 +387,9 @@
       li.addEventListener("mouseleave", () => hl(k, false));
     });
     $("#map-caption").textContent = `D${i + 1} · ${d.title}`;
+    if (!items.length && d.center) map.flyTo({ center: xy(d.center), zoom: d.zoom || 11, duration: 600 });
+    // 日を切り替えたら、その日の見出しまで戻す
+    if (scroll) $("#daynav").scrollIntoView({ block: "start", behavior: "smooth" });
   }
 
   const boundsOf = (lls) => lls.reduce((b, ll) => b.extend(xy(ll)), new maplibregl.LngLatBounds(xy(lls[0]), xy(lls[0])));
