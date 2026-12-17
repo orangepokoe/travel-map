@@ -455,7 +455,7 @@ window.TRIP = {
     },
     {
       date: "2027-02-08",
-      title: "八達嶺長城",
+      title: "八達嶺長城 · 鳥の巣 · 三里屯",
       stamp: { top: "BADALING", bottom: "長城", mid: "G7831 · 北線" },
       center: [40.15, 116.2], zoom: 9.5,
       items: [
@@ -531,18 +531,166 @@ window.TRIP = {
           dep: { time: "11:00", place: "関城", ll: [40.35405, 116.00688], tz: 8 },
           arr: { place: "八達嶺長城駅", ll: [40.35818, 116.0051], tz: 8 },
           path: [[40.35405, 116.00688], [40.3560, 116.0060], [40.35818, 116.0051]],
-          note: "駅の入口から地下ホームまでまた10〜15分。昼ごはんは関城のまわりで軽く、または北京に戻ってから"
+          note: "駅の入口から地下ホームまでまた10〜15分。D1134 まで1時間ほどあるので、昼ごはんは関城のまわりで軽く"
         },
         {
           type: "train",
-          line: "高鉄（列車番号は未定）",
+          line: "動車 D1134",
           logos: ["assets/logos/china-railway.svg"],
           color: "#2a6fb0",
-          dep: { place: "八達嶺長城", en: "Badaling Great Wall", ll: [40.35818, 116.0051], tz: 8 },
-          arr: { time: "13:00", place: "北京北", en: "Beijing North", ll: [39.94107, 116.34791], tz: 8 },
-          path: [[40.35818, 116.0051], [40.30, 116.06], [40.245, 116.13], [40.18871, 116.18829], [40.12406, 116.25908], [40.03988, 116.30888], [39.94107, 116.34791]],
-          note: "13時に北京北に着く列車は12306で要確認。八達嶺長城発は清河止まりの列車も多いので、北京北行きかどうかを見て買う"
-        }
+          dep: { time: "12:37", place: "八達嶺長城", en: "Badaling Great Wall", ll: [40.35818, 116.0051], tz: 8 },
+          arr: { time: "12:57", place: "清河", en: "Qinghe", ll: [40.03988, 116.30888], tz: 8 },
+          path: [[40.35818, 116.0051], [40.30, 116.06], [40.245, 116.13], [40.18871, 116.18829], [40.12406, 116.25908], [40.03988, 116.30888]],
+          note: "臨汾西発・清河止まり（北京北には行かない）。2等席は約20元。時刻は乗換サイトの情報なので12306で要確認"
+        },
+        { type: "transfer", text: "清河駅で 地下鉄13号線 に乗り換え" },
+        {
+          type: "metro",
+          line: "地下鉄 13号線",
+          logos: ["assets/logos/beijing-subway.svg", "assets/logos/bjs-line13.svg"],
+          color: "#e0b800", est: 22,
+          dep: { place: "清河", en: "Qinghe", ll: [40.03988, 116.30888], tz: 8 },
+          arr: { place: "西直門", en: "Xizhimen", ll: [39.93922, 116.34923], tz: 8 },
+          path: [[40.03988, 116.30888], [40.03176, 116.31408], [39.99148, 116.3317], [39.9763, 116.3393], [39.96611, 116.33783], [39.93922, 116.34923]],
+          note: "南行き・西直門まで乗り換えなし。13号線の清河駅のりばは要確認"
+        },
+        { type: "walk", route: "hotel-xzm", dep: { place: "西直門駅", ll: [39.93922, 116.34923], tz: 8 }, arr: { place: "ホテル", ll: [39.9400, 116.3525], tz: 8 } },
+        {
+          type: "stay",
+          time: "13:35", end: "15:00", approx: true,
+          tag: "休憩",
+          place: "西直門のホテルでひと休み",
+          en: "Xizhimen",
+          ll: [39.9400, 116.3525],
+          color: "#8a6d3b",
+          note: "長城で冷えた体を温めて、着替え・充電など"
+        },
+        { type: "walk", route: "hotel-xzm", dep: { time: "15:00", place: "ホテル", ll: [39.9400, 116.3525], tz: 8 }, arr: { place: "西直門駅", ll: [39.93922, 116.34923], tz: 8 } },
+        {
+          type: "metro",
+          line: "地下鉄 2号線",
+          logos: ["assets/logos/beijing-subway.svg", "assets/logos/bjs-line2.svg"],
+          color: "#0065b3", est: 5,
+          dep: { place: "西直門", en: "Xizhimen", ll: [39.93922, 116.34923], tz: 8 },
+          arr: { place: "鼓楼大街", en: "Guloudajie", ll: [39.94754, 116.38792], tz: 8 },
+          path: [[39.93922, 116.34923], [39.9475, 116.3727], [39.94754, 116.38792]],
+          note: "積水潭方面・2駅"
+        },
+        { type: "transfer", text: "鼓楼大街で 8号線（北行き）に乗り換え" },
+        {
+          type: "metro",
+          line: "地下鉄 8号線",
+          logos: ["assets/logos/beijing-subway.svg", "assets/logos/bjs-line8.svg"],
+          color: "#009b6b", est: 9,
+          dep: { place: "鼓楼大街", en: "Guloudajie", ll: [39.94754, 116.38792], tz: 8 },
+          arr: { place: "奥体中心", en: "Olympic Sports Center", ll: [39.98413, 116.38758], tz: 8 },
+          path: [[39.94754, 116.38792], [39.95549, 116.38855], [39.96711, 116.3884], [39.9764, 116.38793], [39.98413, 116.38758]],
+          note: "4駅"
+        },
+        {
+          type: "spot",
+          time: "15:35", end: "17:00", approx: true,
+          tag: "観光",
+          place: "オリンピック公園（鳥の巣・水立方）",
+          en: "Olympic Green",
+          logos: ["assets/logos/olympic-park.svg"],
+          ll: [39.9914, 116.39029],
+          color: "#9a5a2a",
+          note: "2008年北京五輪のメイン会場。外から眺めるだけなら無料。鳥の巣・水立方の中に入る場合はそれぞれ入場券が必要（料金・冬の開館時間は要確認）。日没は17時半ごろなので、帰る頃にライトアップが始まるかも"
+        },
+        {
+          type: "stroll",
+          line: "オリンピック公園さんぽ（提案コース）",
+          color: "#9a5a2a",
+          route: "oly-stroll",
+          dep: { place: "奥体中心駅", en: "Olympic Sports Center", ll: [39.98413, 116.38758], tz: 8 },
+          arr: { time: "17:00", place: "奥林匹克公園駅", en: "Olympic Green Sta.", ll: [40.00089, 116.38534], tz: 8 },
+          spots: [
+            { name: "鳥の巣（国家体育場）", ll: [39.9914, 116.39029] },
+            { name: "水立方（国家水泳センター）", ll: [39.99158, 116.38417] }
+          ],
+          note: "奥体中心駅から北へ。鳥の巣と水立方の間の広い中軸線の広場を歩いて、北の奥林匹克公園駅へ"
+        },
+        {
+          type: "metro",
+          line: "地下鉄 8号線",
+          logos: ["assets/logos/beijing-subway.svg", "assets/logos/bjs-line8.svg"],
+          color: "#009b6b", est: 5,
+          dep: { time: "17:00", place: "奥林匹克公園", en: "Olympic Green", ll: [40.00089, 116.38534], tz: 8 },
+          arr: { place: "北土城", en: "Beitucheng", ll: [39.9764, 116.38793], tz: 8 },
+          path: [[40.00089, 116.38534], [39.98413, 116.38758], [39.9764, 116.38793]],
+          note: "南行き・2駅"
+        },
+        { type: "transfer", text: "北土城で 10号線（東行き）に乗り換え" },
+        {
+          type: "metro",
+          line: "地下鉄 10号線",
+          logos: ["assets/logos/beijing-subway.svg", "assets/logos/bjs-line10.svg"],
+          color: "#178abb", est: 20,
+          dep: { place: "北土城", en: "Beitucheng", ll: [39.9764, 116.38793], tz: 8 },
+          arr: { place: "団結湖", en: "Tuanjiehu", ll: [39.9322, 116.45561], tz: 8 },
+          path: [[39.9764, 116.38793], [39.97531, 116.39905], [39.97596, 116.41136], [39.97595, 116.42974], [39.97129, 116.44119], [39.95971, 116.45148], [39.94826, 116.45627], [39.94025, 116.45617], [39.9322, 116.45561]],
+          note: "8駅。三元橋〜団結湖は南向きに走る"
+        },
+        { type: "walk", route: "tjh-tgl", dep: { place: "団結湖駅", ll: [39.9322, 116.45561], tz: 8 }, arr: { place: "三里屯太古里", ll: [39.93355, 116.4482], tz: 8 } },
+        {
+          type: "stroll",
+          line: "三里屯ぶらぶら（提案コース）",
+          color: "#c0663a",
+          route: "tgl-stroll",
+          approx: true,
+          dep: { time: "17:45", place: "太古里 南区", en: "Taikoo Li South", ll: [39.93355, 116.4482], tz: 8 },
+          arr: { time: "18:45", place: "三里屯", en: "Sanlitun", ll: [39.9361, 116.44881], tz: 8 },
+          spots: [
+            { name: "太古里 南区", ll: [39.93355, 116.4482] },
+            { name: "太古里 北区", ll: [39.93713, 116.4483] }
+          ],
+          note: "南区は人気ブランドの旗艦店やカフェが並ぶにぎやかなエリア、北区はデザイナーズブランドやセレクトショップが多くて少し落ち着いている。夜はライトアップがきれい"
+        },
+        {
+          type: "food",
+          time: "18:45", end: "19:50", approx: true,
+          tag: "晩ごはん",
+          place: "三里屯のあたりで晩ごはん",
+          en: "Sanlitun",
+          ll: [39.9361, 116.44881],
+          color: "#7a5a9a",
+          note: "店は未定。太古里の南区・北区にはレストランがたくさんある（位置は概略）"
+        },
+        { type: "walk", route: "slt-tjh", dep: { time: "20:00", place: "三里屯", ll: [39.9361, 116.44881], tz: 8 }, arr: { place: "団結湖駅", ll: [39.9322, 116.45561], tz: 8 } },
+        {
+          type: "metro",
+          line: "地下鉄 10号線",
+          logos: ["assets/logos/beijing-subway.svg", "assets/logos/bjs-line10.svg"],
+          color: "#178abb", est: 2,
+          dep: { place: "団結湖", en: "Tuanjiehu", ll: [39.9322, 116.45561], tz: 8 },
+          arr: { place: "呼家楼", en: "Hujialou", ll: [39.9221, 116.4555], tz: 8 },
+          path: [[39.9322, 116.45561], [39.9221, 116.4555]],
+          note: "南行き・1駅"
+        },
+        { type: "transfer", text: "呼家楼で 6号線（西行き）に乗り換え" },
+        {
+          type: "metro",
+          line: "地下鉄 6号線",
+          logos: ["assets/logos/beijing-subway.svg", "assets/logos/bjs-line6.svg"],
+          color: "#b5861b", est: 18,
+          dep: { place: "呼家楼", en: "Hujialou", ll: [39.9221, 116.4555], tz: 8 },
+          arr: { place: "車公荘", en: "Chegongzhuang", ll: [39.93116, 116.34934], tz: 8 },
+          path: [[39.9221, 116.4555], [39.92148, 116.44556], [39.92306, 116.42795], [39.9243, 116.4174], [39.93164, 116.39669], [39.9318, 116.38004], [39.9323, 116.3665], [39.93116, 116.34934]],
+          note: "7駅"
+        },
+        { type: "transfer", text: "車公荘で 2号線 に乗り換え" },
+        {
+          type: "metro",
+          line: "地下鉄 2号線",
+          logos: ["assets/logos/beijing-subway.svg", "assets/logos/bjs-line2.svg"],
+          color: "#0065b3", est: 2,
+          dep: { place: "車公荘", en: "Chegongzhuang", ll: [39.93116, 116.34934], tz: 8 },
+          arr: { place: "西直門", en: "Xizhimen", ll: [39.93922, 116.34923], tz: 8 },
+          path: [[39.93116, 116.34934], [39.93922, 116.34923]],
+          note: "1駅"
+        },
+        { type: "walk", route: "hotel-xzm", dep: { place: "西直門駅", ll: [39.93922, 116.34923], tz: 8 }, arr: { place: "ホテル", ll: [39.9400, 116.3525], tz: 8 }, note: "21時ごろホテル着の目安" }
       ]
     }
   ]

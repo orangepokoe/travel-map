@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64">
+  <!-- 鳥の巣（国家体育場）と水立方（国家水泳センター）をイメージしたオリジナルのアイコン -->
+  <g fill="none" stroke-linecap="round">
+    <ellipse cx="44" cy="40" rx="38" ry="17" fill="#f1e4d0" stroke="#9a5a2a" stroke-width="2.6"/>
+    <ellipse cx="44" cy="37" rx="24" ry="8" fill="#fffaf0" stroke="#9a5a2a" stroke-width="1.6"/>
+    <path d="M10 34 L30 56 M18 27 L44 57 M30 24 L60 56 M46 23 L74 50 M62 25 L80 40 M78 33 L56 57 M70 27 L38 57 M54 23 L22 54 M38 23 L10 46 M24 25 L8 38" stroke="#9a5a2a" stroke-width="1.5" opacity=".85"/>
+  </g>
+  <rect x="84" y="24" width="32" height="32" rx="2" fill="#bfe3f2" stroke="#2a7fb0" stroke-width="2.4"/>
+  <g fill="#fff" stroke="#2a7fb0" stroke-width="1.2" opacity=".9">
+    <circle cx="92" cy="32" r="4.5"/><circle cx="104" cy="30" r="3.5"/><circle cx="110" cy="40" r="4"/>
+    <circle cx="96" cy="44" r="5"/><circle cx="108" cy="51" r="3"/><circle cx="89" cy="51" r="3"/>
+  </g>
+</svg>
