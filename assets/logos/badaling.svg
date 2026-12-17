@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64">
+  <!-- 八達嶺の長城をイメージしたオリジナルのアイコン（山の稜線を走る城壁と敵楼） -->
+  <path d="M0 60 L18 44 L34 50 L56 24 L78 36 L96 18 L120 30 V64 H0 Z" fill="#dfe8d6"/>
+  <g fill="none" stroke="#6b4f2a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M2 56 L18 41 L34 47 L56 21 L78 33 L96 15 L118 27"/>
+    <path d="M2 60 L18 46 L34 52 L56 26 L78 38 L96 20 L118 32" stroke-width="1.6"/>
+    <path d="M8 51 v-3 M13 46.5 v-3 M24 43 v-3 M29 45 v-3 M40 40 v-3 M46 33 v-3 M62 25 v-3 M70 29 v-3 M84 27 v-3 M89 22 v-3 M104 18 v-3 M111 22 v-3" stroke-width="2"/>
+  </g>
+  <g fill="#b08a55" stroke="#6b4f2a" stroke-width="2" stroke-linejoin="round">
+    <path d="M50 22 V10 H62 V22 Z"/><path d="M48 10 h16 M52 10 v-3 M56 10 v-3 M60 10 v-3"/>
+    <path d="M90 16 V5 H102 V16 Z"/><path d="M88 5 h16 M92 5 v-3 M96 5 v-3 M100 5 v-3"/>
+  </g>
+  <path d="M54 22 v-5 a2 2 0 0 1 4 0 v5 M94 16 v-5 a2 2 0 0 1 4 0 v5" fill="#6b4f2a"/>
+</svg>

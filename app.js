@@ -6,6 +6,7 @@
     train:    { icon: "train" },
     metro:    { icon: "train" },
     car:      { icon: "car" },
+    ropeway:  { icon: "cable-car" },
     stroll:   { icon: "walk" },
     flight:   { icon: "plane-departure" },
     transfer: { icon: "transfer" },
@@ -428,7 +429,7 @@
         seg.lls.push(prevEnd.ll, st.ll);
       }
 
-      if (["train", "metro", "car", "walk", "stroll"].includes(it.type)) {
+      if (["train", "metro", "car", "walk", "stroll", "ropeway"].includes(it.type)) {
         const pts = it.path || [it.dep.ll, it.arr.ll];
         addLine(seg, it.type === "walk" || it.type === "stroll" ? "walk" : it.type === "car" ? "car" : "rail", pts, it.color);
         (it.spots || []).forEach((sp) => {

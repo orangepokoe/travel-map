@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- ロープウェイ（オリジナル、Tabler と同じ線の太さ） -->
+  <path d="M2 6l20 -4"/>
+  <circle cx="12" cy="4" r="1"/>
+  <path d="M12 5v4"/>
+  <rect x="5" y="9" width="14" height="12" rx="2.5"/>
+  <path d="M8 13h3v3h-3z M13 13h3v3h-3z" stroke-width="1.6"/>
+</svg>
