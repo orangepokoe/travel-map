@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64">
+  <!-- 故宮・午門をイメージしたオリジナルのアイコン（中央の楼閣と左右の闕楼） -->
+  <g stroke="#9a2a20" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M38 14 Q60 6 82 14 L77 17 H43 Z" fill="#d4a017"/>
+    <path d="M34 22 Q60 14 86 22 L81 25 H39 Z" fill="#d4a017"/>
+    <path d="M44 25 V33 M52 25 V33 M60 25 V33 M68 25 V33 M76 25 V33" fill="none"/>
+    <path d="M6 28 Q14 24 22 28 L20 30 H8 Z M98 28 Q106 24 114 28 L112 30 H100 Z" fill="#d4a017"/>
+    <path d="M10 30 V36 M18 30 V36 M102 30 V36 M110 30 V36" fill="none"/>
+    <path d="M4 36 H44 V33 H76 V36 H116 V61 H4 Z" fill="#c9473b"/>
+    <path d="M51 61 V52 a4.5 4.5 0 0 1 9 0 V61" fill="#5a1a14"/>
+    <path d="M35 61 V55 a3.5 3.5 0 0 1 7 0 V61 M78 61 V55 a3.5 3.5 0 0 1 7 0 V61" fill="#5a1a14"/>
+    <path d="M4 41 H116" stroke-width="1.2" fill="none"/>
+  </g>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64">
+  <!-- 天壇・祈年殿をイメージしたオリジナルのアイコン（三重の丸屋根） -->
+  <g stroke="#1f4e79" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M60 3 V8" fill="none"/>
+    <circle cx="60" cy="3.5" r="2" fill="#d4a017"/>
+    <path d="M44 15 Q60 5 76 15 L72 17 H48 Z" fill="#1f4e79"/>
+    <path d="M50 17 V21 M60 17 V21 M70 17 V21" fill="none"/>
+    <path d="M36 27 Q60 15 84 27 L79 29 H41 Z" fill="#1f4e79"/>
+    <path d="M44 29 V33 M52 29 V33 M60 29 V33 M68 29 V33 M76 29 V33" fill="none"/>
+    <path d="M28 40 Q60 26 92 40 L86 42 H34 Z" fill="#1f4e79"/>
+    <path d="M37 42 V50 M47 42 V50 M57 42 V50 M63 42 V50 M73 42 V50 M83 42 V50" fill="none" stroke="#b8322a"/>
+    <path d="M24 50 H96 L100 55 H20 Z M14 55 H106 L110 61 H10 Z" fill="#f1ece0"/>
+  </g>
+</svg>

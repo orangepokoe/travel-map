@@ -301,7 +301,7 @@
     if (PLACE.includes(it.type)) {
       return `${ico(c)}
         <div class="card place" style="--c:${c}">
-          ${it.time || it.end ? `<div class="t">${it.time || ""}${it.end ? `<small>〜${it.end}</small>` : ""}</div>` : ""}
+          ${it.time || it.end ? `<div class="t">${it.time || ""}${it.time && it.approx ? `<small class="approx">頃</small>` : ""}${it.end ? `<small>〜${it.end}</small>` : ""}</div>` : ""}
           <div class="body">
             ${it.lead ? `<div class="lead">${it.lead} →</div>` : ""}
             ${it.logos ? `<div class="logos place-logos">${it.logos.map((src) => `<img src="${src}" alt="">`).join("")}</div>` : ""}
@@ -320,7 +320,7 @@
     const tag = (it.type === "flight" ? `${it.no} · ${it.airline}` : it.line) + (it.suggest ? "（提案ルート）" : "");
     const leg = (p, cls) => `
       <div class="leg ${cls}">
-        <div class="t ${p.time ? "" : "empty"}">${p.time || "--:--"}</div>
+        <div class="t ${p.time ? "" : "empty"}">${p.time || "--:--"}${p.time && it.approx ? `<small class="approx">頃</small>` : ""}</div>
         ${p.code ? `<div class="code">${p.code}</div>` : ""}
         <div class="p">${p.place}</div>
         <div class="e">${p.en || ""}</div>
@@ -378,7 +378,7 @@
         focusSeg(k);
         // 手機：押したカードが上の地図に隠れていたら、地図のすぐ下まで少しだけ動かす
         if (window.matchMedia("(max-width: 860px)").matches) {
-          const mapBottom = document.querySelector(".page-right").getBoundingClientRect().bottom;
+          const mapBottom = $("#daynav").getBoundingClientRect().bottom; // 地図＋日付メニューの下端
           const top = li.getBoundingClientRect().top;
           if (top < mapBottom + 8) window.scrollBy({ top: top - mapBottom - 8, behavior: "smooth" });
         }
@@ -389,7 +389,7 @@
     $("#map-caption").textContent = `D${i + 1} · ${d.title}`;
     if (!items.length && d.center) map.flyTo({ center: xy(d.center), zoom: d.zoom || 11, duration: 600 });
     // 日を切り替えたら、その日の見出しまで戻す
-    if (scroll) $("#daynav").scrollIntoView({ block: "start", behavior: "smooth" });
+    if (scroll) journal.scrollIntoView({ block: "start", behavior: "smooth" });
   }
 
   const boundsOf = (lls) => lls.reduce((b, ll) => b.extend(xy(ll)), new maplibregl.LngLatBounds(xy(lls[0]), xy(lls[0])));

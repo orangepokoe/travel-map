@@ -265,10 +265,142 @@ window.TRIP = {
     },
     {
       date: "2027-02-07",
-      title: "北京",
-      // 予定が空のあいだ、地図はここを表示
+      title: "牛街 · 天壇 · 故宮",
+      stamp: { top: "BEIJING", bottom: "春節", mid: "天壇 · 故宮" },
       center: [39.915, 116.39], zoom: 11.5,
-      items: []
+      items: [
+        {
+          type: "walk", route: "hotel-xzm",
+          dep: { time: "08:00", place: "ホテル", ll: [39.9400, 116.3525], tz: 8 },
+          arr: { place: "西直門駅", en: "Xizhimen Sta.", ll: [39.93922, 116.34923], tz: 8 }
+        },
+        {
+          type: "metro",
+          line: "地下鉄 4号線",
+          logos: ["assets/logos/beijing-subway.svg", "assets/logos/bjs-line4.svg"],
+          color: "#0e7d8d", est: 16, approx: true,
+          dep: { place: "西直門", en: "Xizhimen", ll: [39.93922, 116.34923], tz: 8 },
+          arr: { place: "菜市口", en: "Caishikou", ll: [39.88799, 116.36822], tz: 8 },
+          path: [[39.93922, 116.34923], [39.93943, 116.36127], [39.9323, 116.3665], [39.92255, 116.36681], [39.91478, 116.36727], [39.9070, 116.3673], [39.89839, 116.36801], [39.88799, 116.36822]],
+          note: "南行き（公益西橋方面）・7駅"
+        },
+        { type: "transfer", text: "菜市口で 7号線（西行き）に乗り換え" },
+        {
+          type: "metro",
+          line: "地下鉄 7号線",
+          logos: ["assets/logos/beijing-subway.svg", "assets/logos/bjs-line7.svg"],
+          color: "#e39b2f", est: 2,
+          dep: { place: "菜市口", en: "Caishikou", ll: [39.88799, 116.36822], tz: 8 },
+          arr: { place: "広安門内", en: "Guang'anmennei", ll: [39.88857, 116.35173], tz: 8 },
+          note: "1駅"
+        },
+        { type: "walk", route: "gam-niujie", dep: { place: "広安門内駅", ll: [39.88857, 116.35173], tz: 8 }, arr: { place: "牛街", ll: [39.8857, 116.3571], tz: 8 } },
+        {
+          type: "food",
+          time: "08:45", end: "09:30", approx: true,
+          tag: "朝ごはん",
+          place: "牛街（回族の街）で朝ごはん",
+          en: "Niujie",
+          ll: [39.8857, 116.3571],
+          color: "#7a5a9a",
+          note: "清真（イスラム）の小吃が集まる通り。焼餅・炸糕・羊雑湯・豆汁など。店は未定、牛街清真超市のまわりで探す。春節2日目なので休みの店もありそう（要確認）"
+        },
+        { type: "walk", route: "niujie-gam", dep: { time: "09:30", place: "牛街", ll: [39.8857, 116.3571], tz: 8 }, arr: { place: "広安門内駅", ll: [39.88857, 116.35173], tz: 8 } },
+        {
+          type: "metro",
+          line: "地下鉄 7号線",
+          logos: ["assets/logos/beijing-subway.svg", "assets/logos/bjs-line7.svg"],
+          color: "#e39b2f", est: 11,
+          dep: { place: "広安門内", en: "Guang'anmennei", ll: [39.88857, 116.35173], tz: 8 },
+          arr: { place: "磁器口", en: "Ciqikou", ll: [39.8917, 116.41262], tz: 8 },
+          path: [[39.88857, 116.35173], [39.88799, 116.36822], [39.8884, 116.37748], [39.8891, 116.39231], [39.89128, 116.40225], [39.8917, 116.41262]],
+          note: "東行き・5駅"
+        },
+        { type: "transfer", text: "磁器口で 5号線（南行き）に乗り換え" },
+        {
+          type: "metro",
+          line: "地下鉄 5号線",
+          logos: ["assets/logos/beijing-subway.svg", "assets/logos/bjs-line5.svg"],
+          color: "#a4185c", est: 2,
+          dep: { place: "磁器口", en: "Ciqikou", ll: [39.8917, 116.41262], tz: 8 },
+          arr: { time: "10:00", place: "天壇東門", en: "Tiantan Dongmen", ll: [39.88226, 116.41457], tz: 8 },
+          note: "1駅。A2出口からすぐ東門"
+        },
+        {
+          type: "spot",
+          time: "10:00", end: "11:30", approx: true,
+          tag: "観光",
+          place: "天壇公園",
+          en: "Temple of Heaven",
+          logos: ["assets/logos/tiantan.svg"],
+          ll: [39.88225, 116.40662],
+          color: "#1f4e79",
+          note: "祈年殿・回音壁・圜丘に入るには「聯票」が必要。パスポートで購入（料金は要確認）"
+        },
+        {
+          type: "stroll",
+          line: "天壇めぐり（提案コース）",
+          color: "#1f4e79",
+          route: "tiantan-stroll",
+          dep: { place: "東門", ll: [39.88226, 116.41457], tz: 8 },
+          arr: { place: "東門", ll: [39.8826, 116.4127], tz: 8 },
+          spots: [
+            { name: "祈年殿", ll: [39.88225, 116.40662] },
+            { name: "回音壁", ll: [39.8786, 116.4066] },
+            { name: "圜丘", ll: [39.8756, 116.40695] }
+          ],
+          note: "東門 → 長廊 → 祈年殿 → 丹陛橋を南へ → 回音壁 → 圜丘 → 東門へ戻る"
+        },
+        { type: "walk", route: "tt-cqk", dep: { time: "11:30", place: "天壇 東門", ll: [39.8826, 116.4127], tz: 8 }, arr: { place: "磁器口", ll: [39.8925, 116.4135], tz: 8 } },
+        {
+          type: "food",
+          time: "11:50", end: "12:10", approx: true,
+          tag: "昼ごはん",
+          place: "磁器口あたりで小吃",
+          en: "Ciqikou",
+          ll: [39.8925, 116.4135],
+          color: "#7a5a9a",
+          note: "天壇の北東、磁器口は豆汁・炒肝・焦圏・爆肚などの老舗小吃が多いエリア。店は未定（位置は概略）。故宮に13時に着くため長居はしない"
+        },
+        {
+          type: "metro",
+          line: "地下鉄 5号線",
+          logos: ["assets/logos/beijing-subway.svg", "assets/logos/bjs-line5.svg"],
+          color: "#a4185c", est: 4,
+          dep: { time: "12:10", place: "磁器口", en: "Ciqikou", ll: [39.8917, 116.41262], tz: 8 },
+          arr: { place: "東単", en: "Dongdan", ll: [39.90686, 116.41263], tz: 8 },
+          path: [[39.8917, 116.41262], [39.89974, 116.41196], [39.90686, 116.41263]],
+          note: "北行き・2駅"
+        },
+        { type: "transfer", text: "東単で 1号線（西行き）に乗り換え" },
+        {
+          type: "metro",
+          line: "地下鉄 1号線",
+          logos: ["assets/logos/beijing-subway.svg", "assets/logos/bjs-line1.svg"],
+          color: "#c23a30", est: 4,
+          dep: { place: "東単", en: "Dongdan", ll: [39.90686, 116.41263], tz: 8 },
+          arr: { place: "天安門東", en: "Tian'anmen East", ll: [39.90633, 116.39492], tz: 8 },
+          path: [[39.90686, 116.41263], [39.90695, 116.40528], [39.90633, 116.39492]],
+          note: "2駅"
+        },
+        {
+          type: "walk", route: "tamd-wumen",
+          dep: { place: "天安門東駅", ll: [39.90633, 116.39492], tz: 8 },
+          arr: { place: "午門", ll: [39.91212, 116.39159], tz: 8 },
+          note: "天安門の手荷物検査 → 端門 → 午門。春節は検査の列が長いかも"
+        },
+        {
+          type: "spot",
+          time: "13:00", end: "16:30",
+          tag: "観光・午後の部",
+          place: "故宮博物院",
+          en: "The Palace Museum",
+          logos: ["assets/logos/gugong.svg"],
+          ll: [39.91594, 116.39081],
+          color: "#9a2a20",
+          note: "午門から入り、北の神武門から出る一方通行。チケットは公式ミニプログラムで7日前20時から実名予約（パスポート）。冬は15:30に入場終了・16:30に閉館。午後の部の入場時間の決まりは出典によって違うので要確認"
+        }
+      ]
     }
   ]
 };
