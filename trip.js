@@ -695,10 +695,196 @@ window.TRIP = {
     },
     {
       date: "2027-02-09",
-      title: "自由時間",
-      blank: ["自由時間", "北京で好きなように過ごす日。行きたい所が決まったら書き込みましょう ✎"],
-      center: [39.915, 116.39], zoom: 11.5,
-      items: []
+      title: "天津・武清 · 国貿で海底撈",
+      stamp: { top: "WUQING", bottom: "国貿", mid: "C2007 · C2620" },
+      center: [39.65, 116.7], zoom: 9.5,
+      items: [
+        {
+          type: "walk", route: "hotel-xzm",
+          dep: { time: "08:00", place: "ホテル", ll: [39.9400, 116.3525], tz: 8 },
+          arr: { place: "西直門駅", en: "Xizhimen Sta.", ll: [39.93922, 116.34923], tz: 8 }
+        },
+        {
+          type: "metro",
+          line: "地下鉄 4号線",
+          logos: ["assets/logos/beijing-subway.svg", "assets/logos/bjs-line4.svg"],
+          color: "#0e7d8d", est: 20, approx: true,
+          dep: { place: "西直門", en: "Xizhimen", ll: [39.93922, 116.34923], tz: 8 },
+          arr: { place: "北京南站", en: "Beijing South Sta.", ll: [39.86348, 116.3724], tz: 8 },
+          path: [[39.93922, 116.34923], [39.93943, 116.36127], [39.9323, 116.3665], [39.92255, 116.36681], [39.91478, 116.36727], [39.9070, 116.3673], [39.89839, 116.36801], [39.88799, 116.36822], [39.87744, 116.3682], [39.86348, 116.3724]],
+          note: "南行き（公益西橋方面）・9駅。乗り換えなしで北京南駅の地下に着く"
+        },
+        {
+          type: "spot",
+          time: "08:30", approx: true,
+          tag: "駅",
+          place: "北京南駅で手荷物検査・改札",
+          en: "Beijing South Railway Sta.",
+          ll: [39.86348, 116.3724],
+          color: "#2a6fb0",
+          note: "地下鉄から上がって2階の出発ロビーへ。とても大きな駅なので、改札番号（検票口）を電光掲示板で確認。パスポートで改札を通る"
+        },
+        {
+          type: "train",
+          line: "城際 C2007（京津城際）",
+          logos: ["assets/logos/china-railway.svg"],
+          color: "#2a6fb0",
+          dep: { time: "09:10", place: "北京南", en: "Beijing South", ll: [39.86348, 116.3724], tz: 8 },
+          arr: { time: "09:31", place: "武清", en: "Wuqing", ll: [39.37106, 117.0099], tz: 8 },
+          path: [[39.86348, 116.3724], [39.8565, 116.4300], [39.83, 116.52], [39.81176, 116.59629], [39.73, 116.70], [39.65288, 116.78849], [39.52, 116.90], [39.37106, 117.0099]],
+          approx: true,
+          note: "天津行き（武清で2分停車、終点の天津は09:47着）。最高時速350kmの城際列車で約20分。2等席は武清まで約30元（要確認）。乗車券は12306でパスポートを使って購入（地図の線路は概略）"
+        },
+        {
+          type: "walk",
+          route: "wq-outlet",
+          dep: { place: "武清駅", ll: [39.37106, 117.0099], tz: 8 },
+          arr: { place: "佛羅倫薩小鎮", ll: [39.37522, 117.00993], tz: 8 },
+          note: "駅を出てすぐ北側。歩いて10分ほど（道順は概略）"
+        },
+        {
+          type: "spot",
+          time: "09:50", end: "14:30", approx: true,
+          tag: "観光・買い物",
+          place: "佛羅倫薩小鎮（フロレンティア・ヴィレッジ）",
+          en: "Florentia Village Tianjin",
+          ll: [39.37522, 117.00993],
+          color: "#9a5a2a",
+          note: "イタリアの街並みを再現した大型アウトレット。運河や橋、広場がある街並みの中に高級ブランドからスポーツブランドまで200店ほど。開店は10時ごろ（春節期間の営業時間は要確認）。屋外を歩くので防寒をしっかり"
+        },
+        {
+          type: "food",
+          time: "12:00", end: "13:00", approx: true,
+          tag: "昼ごはん",
+          place: "小鎮の中で昼ごはん",
+          en: "Florentia Village",
+          ll: [39.37522, 117.00993],
+          color: "#7a5a9a",
+          note: "店は未定。小鎮の中にイタリアン・カフェ・中華のレストランやフードコートがある"
+        },
+        {
+          type: "walk",
+          route: "outlet-wq",
+          dep: { time: "14:30", place: "佛羅倫薩小鎮", ll: [39.37522, 117.00993], tz: 8 },
+          arr: { place: "武清駅", ll: [39.37106, 117.0099], tz: 8 },
+          note: "武清駅は小さい駅だけど、手荷物検査があるので発車の20〜30分前には駅へ"
+        },
+        {
+          type: "train",
+          line: "城際 C2620（京津城際）",
+          logos: ["assets/logos/china-railway.svg"],
+          color: "#2a6fb0",
+          dep: { time: "15:13", place: "武清", en: "Wuqing", ll: [39.37106, 117.0099], tz: 8 },
+          arr: { time: "15:35", place: "北京南", en: "Beijing South", ll: [39.86348, 116.3724], tz: 8 },
+          path: [[39.37106, 117.0099], [39.52, 116.90], [39.65288, 116.78849], [39.73, 116.70], [39.81176, 116.59629], [39.83, 116.52], [39.8565, 116.4300], [39.86348, 116.3724]],
+          approx: true,
+          note: "天津西発（14:56）・北京南行き。武清で2分停車。2等席は約30元（要確認）。時刻は乗換サイトの情報なので12306で要確認"
+        },
+        {
+          type: "metro",
+          line: "地下鉄 4号線",
+          logos: ["assets/logos/beijing-subway.svg", "assets/logos/bjs-line4.svg"],
+          color: "#0e7d8d", est: 20, approx: true,
+          dep: { place: "北京南站", en: "Beijing South Sta.", ll: [39.86348, 116.3724], tz: 8 },
+          arr: { place: "西直門", en: "Xizhimen", ll: [39.93922, 116.34923], tz: 8 },
+          path: [[39.86348, 116.3724], [39.87744, 116.3682], [39.88799, 116.36822], [39.89839, 116.36801], [39.9070, 116.3673], [39.91478, 116.36727], [39.92255, 116.36681], [39.9323, 116.3665], [39.93943, 116.36127], [39.93922, 116.34923]],
+          note: "北行き（安河橋北方面）・9駅"
+        },
+        { type: "walk", route: "hotel-xzm", dep: { place: "西直門駅", ll: [39.93922, 116.34923], tz: 8 }, arr: { place: "ホテル", ll: [39.9400, 116.3525], tz: 8 } },
+        {
+          type: "stay",
+          time: "16:15", end: "17:15", approx: true,
+          tag: "休憩",
+          place: "西直門のホテルでひと休み",
+          en: "Xizhimen",
+          ll: [39.9400, 116.3525],
+          color: "#8a6d3b",
+          note: "買った物を置いて身軽に。火鍋に備えておなかを空けておく"
+        },
+        { type: "walk", route: "hotel-xzm", dep: { time: "17:15", place: "ホテル", ll: [39.9400, 116.3525], tz: 8 }, arr: { place: "西直門駅", ll: [39.93922, 116.34923], tz: 8 } },
+        {
+          type: "metro",
+          line: "地下鉄 2号線",
+          logos: ["assets/logos/beijing-subway.svg", "assets/logos/bjs-line2.svg"],
+          color: "#0065b3", est: 8,
+          dep: { place: "西直門", en: "Xizhimen", ll: [39.93922, 116.34923], tz: 8 },
+          arr: { place: "復興門", en: "Fuxingmen", ll: [39.90595, 116.35051], tz: 8 },
+          path: [[39.93922, 116.34923], [39.93116, 116.34934], [39.92231, 116.35007], [39.90595, 116.35051]],
+          note: "内回り・3駅"
+        },
+        { type: "transfer", text: "復興門で 1号線（東行き）に乗り換え" },
+        {
+          type: "metro",
+          line: "地下鉄 1号線",
+          logos: ["assets/logos/beijing-subway.svg", "assets/logos/bjs-line1.svg"],
+          color: "#c23a30", est: 18,
+          dep: { place: "復興門", en: "Fuxingmen", ll: [39.90595, 116.35051], tz: 8 },
+          arr: { place: "国貿", en: "Guomao", ll: [39.90788, 116.45599], tz: 8 },
+          path: [[39.90595, 116.35051], [39.90574, 116.3682], [39.90597, 116.38516], [39.90633, 116.39492], [39.90695, 116.40528], [39.90686, 116.41263], [39.90716, 116.42923], [39.9071, 116.44415], [39.90788, 116.45599]],
+          note: "東行き・8駅。長安街の真下を走る。夕方は帰宅ラッシュで混む"
+        },
+        {
+          type: "walk", route: "gm-hdl",
+          dep: { place: "国貿駅", ll: [39.90788, 116.45599], tz: 8 },
+          arr: { place: "海底撈", ll: [39.91038, 116.458], tz: 8 }
+        },
+        {
+          type: "food",
+          time: "18:00", end: "19:30", approx: true,
+          tag: "晩ごはん",
+          place: "国貿の海底撈（火鍋）",
+          en: "Haidilao Hot Pot · Guomao",
+          ll: [39.91038, 116.458],
+          color: "#c23a30",
+          note: "どの店舗に行くかは未定（地図の位置は概略）。夕方は混むので、海底撈のアプリや微信のミニプログラムで先に予約・順番待ちの整理券を取っておくと安心。スープは2〜4種類を選べる鍋（鴛鴦鍋など）が楽しい。待ち時間のネイル・お菓子サービスも名物"
+        },
+        {
+          type: "stroll",
+          line: "CBDの夜景さんぽ（提案コース）",
+          color: "#3f5f8a",
+          route: "cbd-stroll",
+          approx: true,
+          dep: { time: "19:30", place: "海底撈", ll: [39.91038, 116.458], tz: 8 },
+          arr: { time: "19:50", place: "金台夕照駅", en: "Jintaixizhao Sta.", ll: [39.91596, 116.45553], tz: 8 },
+          spots: [
+            { name: "中国尊（中信大厦・528m）", ll: [39.9115, 116.46024] }
+          ],
+          note: "食後の腹ごなしに、北京でいちばん高いビル・中国尊の足もとへ。夜のCBDの高層ビル群はライトアップがきれい"
+        },
+        {
+          type: "metro",
+          line: "地下鉄 10号線",
+          logos: ["assets/logos/beijing-subway.svg", "assets/logos/bjs-line10.svg"],
+          color: "#178abb", est: 2,
+          dep: { place: "金台夕照", en: "Jintaixizhao", ll: [39.91596, 116.45553], tz: 8 },
+          arr: { place: "呼家楼", en: "Hujialou", ll: [39.9221, 116.4555], tz: 8 },
+          path: [[39.91596, 116.45553], [39.9221, 116.4555]],
+          note: "北行き・1駅"
+        },
+        { type: "transfer", text: "呼家楼で 6号線（西行き）に乗り換え" },
+        {
+          type: "metro",
+          line: "地下鉄 6号線",
+          logos: ["assets/logos/beijing-subway.svg", "assets/logos/bjs-line6.svg"],
+          color: "#b5861b", est: 18,
+          dep: { place: "呼家楼", en: "Hujialou", ll: [39.9221, 116.4555], tz: 8 },
+          arr: { place: "車公荘", en: "Chegongzhuang", ll: [39.93116, 116.34934], tz: 8 },
+          path: [[39.9221, 116.4555], [39.92148, 116.44556], [39.92306, 116.42795], [39.9243, 116.4174], [39.93164, 116.39669], [39.9318, 116.38004], [39.9323, 116.3665], [39.93116, 116.34934]],
+          note: "7駅"
+        },
+        { type: "transfer", text: "車公荘で 2号線 に乗り換え" },
+        {
+          type: "metro",
+          line: "地下鉄 2号線",
+          logos: ["assets/logos/beijing-subway.svg", "assets/logos/bjs-line2.svg"],
+          color: "#0065b3", est: 2,
+          dep: { place: "車公荘", en: "Chegongzhuang", ll: [39.93116, 116.34934], tz: 8 },
+          arr: { place: "西直門", en: "Xizhimen", ll: [39.93922, 116.34923], tz: 8 },
+          path: [[39.93116, 116.34934], [39.93922, 116.34923]],
+          note: "1駅"
+        },
+        { type: "walk", route: "hotel-xzm", dep: { place: "西直門駅", ll: [39.93922, 116.34923], tz: 8 }, arr: { place: "ホテル", ll: [39.9400, 116.3525], tz: 8 }, note: "20時半ごろホテル着の目安。明日は5時出発なので早めに寝る" }
+      ]
     },
     {
       date: "2027-02-10",
